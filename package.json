@@ -7,7 +7,10 @@
     "build": "vite build --config apps/web/vite.config.ts",
     "preview": "vite preview --config apps/web/vite.config.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "data": "./pipeline/fetch_qlever.sh && node pipeline/build_profile_grid.mjs && node pipeline/build_masjids.mjs && node pipeline/build_landmarks.mjs",
+    "gap": "node pipeline/gap.mjs 2027 4",
+    "shot": "node tools/shot.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

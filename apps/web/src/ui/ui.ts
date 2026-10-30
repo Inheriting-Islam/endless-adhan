@@ -35,6 +35,9 @@ function nearestCity(lat: number, lon: number): CityRow | null {
   return best;
 }
 
+// The dive module (Google tiles + a WebGL renderer) loads only when a dive starts.
+const DIVE_ON = !!(import.meta as any).env?.VITE_GOOGLE_MAPS_KEY;
+let dive: any = null;
 let currentListen: { idx: number; prayer: number; city: CityRow | null } | null = null;
 const wave: Uint8Array<ArrayBuffer> = new Uint8Array(512);
 
@@ -266,8 +269,22 @@ async function openMasjid(i: number, lm?: any) {
     void nowMin;
     startListening({ idx: i, prayer: p });
   };
-  $('mOrbit').onclick = () => { $('masjidCard').hidden = true; main.flyTo(lat, lon, 4.2, 2200); };
-  main.flyTo(lat, lon, 1.12, 2800);
+  const fadeGlobe = (to: number) => new Promise<void>((r) => { $('stage').style.opacity = String(to); setTimeout(r, 850); });
+  $('mOrbit').onclick = async () => {
+    $('masjidCard').hidden = true;
+    if (dive?.active) { await dive.close(fadeGlobe); document.body.classList.remove('diving'); }
+    main.flyTo(lat, lon, 4.2, 2200);
+  };
+  await main.flyTo(lat, lon, DIVE_ON ? 1.06 : 1.12, 2800);
+  // Street level only for landmark masjids (audited coverage) and only with a key; otherwise stay on the globe.
+  if (DIVE_ON && lm) {
+    const { Dive } = await import('../globe/dive.ts');
+    if (!Dive.allowedToday()) return;
+    dive ??= new Dive();
+    document.body.classList.add('diving');
+    const ok = await dive.open(lat, lon, fadeGlobe);
+    if (!ok) document.body.classList.remove('diving');
+  }
 }
 
 // ---------- explain ----------

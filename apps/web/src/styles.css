@@ -236,3 +236,9 @@ body.opening-active .landmarks, body.screen-mode .landmarks, body.listening .lan
 .landmarks { transition: opacity 1s; }
 .m-photo { width: calc(100% + 44px); margin: -22px -22px 14px; height: 170px; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; display: block; }
 .m-photo-credit { font-size: 10.5px; color: var(--muted); margin: -10px 0 12px; }
+
+/* Dive (Google tiles on their own canvas) */
+#stage { transition: opacity 0.8s ease; }
+.dive-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; opacity: 0; transition: opacity 0.9s ease; }
+.dive-attrib { position: fixed; left: 50%; transform: translateX(-50%); bottom: 4px; z-index: 9; font-size: 11px; color: #fff; text-shadow: 0 1px 3px #000; max-width: 90vw; text-align: center; }
+body.diving .ticker, body.diving .counter, body.diving .timeline, body.diving .toggles, body.diving .landmarks, body.diving .status, body.diving .next { opacity: 0; pointer-events: none; }
