@@ -41,6 +41,18 @@ export class LiveIndex {
     return out;
   }
 
+  /** Entries per bin for each prayer over [fromMin, fromMin + bins*binMin), from the canonical index. */
+  histogram(fromMin: number, bins: number, binMin: number): Int32Array[] {
+    return this.evMin.map((a) => {
+      const h = new Int32Array(bins);
+      for (let b = 0; b < bins; b++) {
+        const lo = fromMin + b * binMin;
+        h[b] = upper(a, lo + binMin - 1) - upper(a, lo - 1);
+      }
+      return h;
+    });
+  }
+
   /** Most recent city "first entries" at or before now (newest first). */
   recentCities(nowMin: number, k: number, maxAgeMin = 30) {
     const ce = this.cityEvents, n = ce.length / 4;

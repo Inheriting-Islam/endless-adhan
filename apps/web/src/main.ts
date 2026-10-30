@@ -143,6 +143,7 @@ function tick() {
   const ram = isRamadan(clock.now(), c.lon);
   if (ram !== ramadanView) { setRamadanView(ram); document.body.classList.toggle('ramadan', ram); ui.setRamadan(ram); }
   const by = live.enteringByPrayer(nowMin);
+  ui.drawPulse(live, nowMin);
   ui.setCounter(by);
   const recent = live.recentCities(nowMin, 4);
   ui.setTicker(recent.map((e) => ({ ...e, c: app.cities[e.city]! })));

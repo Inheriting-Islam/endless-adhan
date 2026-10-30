@@ -121,6 +121,39 @@ export const ui = {
 
   openLandmark(l: any) { ui.endOpening(); openMasjid(l.idx, l); },
 
+  /** Draw 24 h of entries (stacked by prayer) centred on the displayed time. */
+  drawPulse(live: any, nowMin: number) {
+    const cv = $<HTMLCanvasElement>('pulse');
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w) return;
+    const dpr = Math.min(2, devicePixelRatio);
+    if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const g = cv.getContext('2d')!;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const BIN = 10, BINS = 144;
+    const from = Math.floor(nowMin) - 720;
+    const hist = live.histogram(from, BINS, BIN) as Int32Array[];
+    let max = 1;
+    for (let b = 0; b < BINS; b++) max = Math.max(max, hist.reduce((s, a) => s + a[b]!, 0));
+    const bw = w / BINS;
+    for (let b = 0; b < BINS; b++) {
+      let y = h;
+      for (let p = 0; p < 5; p++) {
+        const v = hist[p]![b]!;
+        if (!v) continue;
+        const bh = (v / max) * (h - 4);
+        g.fillStyle = PRAYER_COLORS[p]!;
+        g.globalAlpha = b * BIN + from <= nowMin ? 0.85 : 0.35;
+        g.fillRect(b * bw + 0.5, y - bh, Math.max(1, bw - 1), bh);
+        y -= bh;
+      }
+    }
+    g.globalAlpha = 1;
+    g.fillStyle = '#f0cf8a';
+    g.fillRect(w / 2 - 0.75, 0, 1.5, h);
+  },
+
   setRamadan(on: boolean) {
     let chip = document.getElementById('ramadanChip');
     if (!chip) {
