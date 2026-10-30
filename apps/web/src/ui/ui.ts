@@ -1,0 +1,294 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// DOM layer: opening, counter, ticker, next prayer, timeline, listening captions, masjid card, explain panel.
+import { clock } from '../clock.ts';
+import { PRAYER_COLORS, PRAYER_NAMES } from '../globe/globe.ts';
+import { VOICES } from '../audio/listen.ts';
+import { computeDay } from '@schedule/engine.ts';
+import { PROFILE_LIST } from '@schedule/profiles.ts';
+import { distanceKm, qiblaBearing, fromXYZ } from '../geo.ts';
+import { explainHTML, countHTML } from './explain.ts';
+import type { CityRow } from '../live.ts';
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const DAY = 86_400_000;
+let A: any; // app (set in initUI)
+let main: any; // lazy main-module functions (pickMasjid, flyTo)
+
+const fmtTime = (ms: number, tz?: string) => {
+  try { return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz }).format(ms); }
+  catch { return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(ms); }
+};
+const metaCache = new Map<number, Promise<any[]>>();
+function masjidMeta(i: number): Promise<string[]> {
+  const k = Math.floor(i / 4096);
+  if (!metaCache.has(k)) metaCache.set(k, fetch(`/data/meta/${k}.json`).then((r) => r.json()));
+  return metaCache.get(k)!.then((rows) => rows[i % 4096]);
+}
+function nearestCity(lat: number, lon: number): CityRow | null {
+  let best: CityRow | null = null, bd = Infinity;
+  for (const c of A.cities as CityRow[]) {
+    if (Math.abs(c.lat - lat) > 6) continue;
+    const d = distanceKm(lat, lon, c.lat, c.lon);
+    if (d < bd) { bd = d; best = c; }
+  }
+  return best;
+}
+
+let currentListen: { idx: number; prayer: number; city: CityRow | null } | null = null;
+const wave: Uint8Array<ArrayBuffer> = new Uint8Array(512);
+
+export const ui = {
+  openingDone: false,
+
+  skipOpening() {
+    this.openingDone = true;
+    document.body.classList.remove('opening-active');
+    $('opening').hidden = true;
+  },
+
+  endOpening() {
+    if (this.openingDone) return;
+    this.openingDone = true;
+    $('opening').classList.add('done');
+    document.body.classList.remove('opening-active');
+    setTimeout(() => ($('opening').hidden = true), 1500);
+  },
+
+  setStatus(s: string) {
+    $('status').innerHTML = `${s} · <a href="#" id="creditsLink">Credits &amp; data</a>`;
+    $('creditsLink').onclick = (e) => { e.preventDefault(); openHow('credits'); };
+  },
+
+  setCounter(by: number[]) {
+    const total = by.reduce((a, b) => a + b, 0);
+    $('counterNum').textContent = total.toLocaleString();
+    $('counter').title = by.map((n, p) => `${PRAYER_NAMES[p]}: ${n.toLocaleString()}`).join(' · ');
+  },
+
+  setTicker(rows: { minute: number; prayer: number; c: CityRow; count: number }[]) {
+    const ol = $('tickerList');
+    const key = rows.map((r) => `${r.prayer}-${r.c.name}`).join('|');
+    if (ol.dataset.key === key) return;
+    ol.dataset.key = key;
+    ol.innerHTML = '';
+    if (!rows.length) {
+      ol.innerHTML = `<li class="what" style="cursor:default">Waiting for the next prayer time…</li>`;
+      return;
+    }
+    for (const r of rows) {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="dot" style="color:${PRAYER_COLORS[r.prayer]}"></span><span class="what">${PRAYER_NAMES[r.prayer]}</span><span class="where">· ${esc(r.c.name)}, ${esc(r.c.country)}</span>`;
+      li.title = `Calculated ${PRAYER_NAMES[r.prayer]} began here · ${r.c.n} mapped masjid${r.c.n === 1 ? '' : 's'} in this area`;
+      li.onclick = () => main.flyTo(r.c.lat, r.c.lon, 1.6);
+      ol.appendChild(li);
+    }
+  },
+
+  setNext(n: null | { name: string; ms: number; place: string }) {
+    if (!n) { $('nextMain').textContent = '—'; return; }
+    const mins = Math.max(0, Math.round((n.ms - clock.now()) / 60000));
+    const h = Math.floor(mins / 60), m = mins % 60;
+    $('nextMain').textContent = `${n.name} in ${h ? `${h}h ` : ''}${m}m`;
+    $('nextPlace').textContent = `${n.place} · ${fmtTime(n.ms, A.home?.tz)}`;
+  },
+
+  updateClock(now: number) {
+    const live = clock.live;
+    $('viewingBar').hidden = live;
+    if (!live) {
+      const d = new Date(now);
+      let hijri = '';
+      try { hijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch { /* */ }
+      $('viewingText').textContent = `Viewing ${d.toISOString().slice(0, 16).replace('T', ' ')} UTC${hijri ? ` · ${hijri} (Umm al-Qura)` : ''}`;
+    }
+    const off = Math.round((now - clock.realNow()) / 60000);
+    const r = $<HTMLInputElement>('tlRange');
+    if (document.activeElement !== r) r.value = String(Math.max(-10080, Math.min(10080, off)));
+    $('tlLabel').textContent = live ? 'Now' : `${off > 0 ? '+' : '−'}${fmtOffset(Math.abs(off))}`;
+  },
+
+  frame(_now: number) {
+    const L = A.listener;
+    if (!L.playing && $('caption').hidden) return;
+    const i = L.phraseIndex();
+    const ph = L.phrases;
+    if (i >= 0 && ph[i]) {
+      $('capTranslit').textContent = ph[i].tr;
+      $('capTrans').textContent = ph[i].en;
+    }
+    // Waveform
+    const cv = $<HTMLCanvasElement>('wave'), g = cv.getContext('2d')!;
+    L.levels(wave);
+    g.clearRect(0, 0, cv.width, cv.height);
+    const bars = 56, w = cv.width / bars;
+    for (let b = 0; b < bars; b++) {
+      let peak = 0;
+      for (let k = 0; k < 9; k++) peak = Math.max(peak, Math.abs((wave[(b * 9 + k) % 512]! - 128) / 128));
+      const fall = 1 - Math.abs(b - bars / 2) / (bars / 2);
+      const h = Math.max(1.5, peak * cv.height * (0.35 + 0.65 * fall));
+      g.fillStyle = `rgba(240, 207, 138, ${0.35 + 0.65 * fall})`;
+      g.fillRect(b * w + w * 0.3, (cv.height - h) / 2, w * 0.4, h);
+    }
+  },
+};
+
+function fmtOffset(m: number) {
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+  return [d ? `${d}d` : '', h ? `${h}h` : '', !d && mm ? `${mm}m` : ''].filter(Boolean).join(' ') || '0m';
+}
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+// ---------- listening ----------
+async function startListening(target?: { idx: number; prayer: number }) {
+  const { listener, live, masjids, globe } = A;
+  if (!live || !masjids) return;
+  ui.endOpening();
+  let pick = target;
+  if (!pick) {
+    // A masjid near the view centre that has just entered its time (else the nearest recent one anywhere in view).
+    const c = globe.camera.position.clone().normalize();
+    const { lat, lon } = fromXYZ(c.x, c.y, c.z);
+    const nowMin = (clock.now() - live.dayMs) / 60000;
+    const cands = live.enteringPoints(nowMin, 400);
+    let bd = Infinity;
+    for (const e of cands) {
+      const d = distanceKm(lat, lon, masjids.lat[e.idx], masjids.lon[e.idx]);
+      if (d < bd) { bd = d; pick = e; }
+    }
+  }
+  const voice = VOICES[0]!;
+  const prayer = pick?.prayer ?? 1;
+  const city = pick ? (A.cities[masjids.city[pick.idx]] ?? nearestCity(masjids.lat[pick.idx], masjids.lon[pick.idx])) : null;
+  currentListen = pick ? { idx: pick.idx, prayer, city } : null;
+  $('caption').hidden = false;
+  document.body.classList.add('listening');
+  $('capTranslit').textContent = 'Allāhu akbar, Allāhu akbar';
+  $('capTrans').textContent = 'God is the Greatest, God is the Greatest';
+  const cr = $('voiceCredit');
+  cr.hidden = false;
+  cr.innerHTML = `<div>Voice: ${esc(voice.credit)}</div><div class="sample">${voice.sample ? 'Sample voice, not this masjid’s own muezzin' : 'This masjid’s muezzin'}</div>` +
+    (city ? `<div class="where">Calculated ${PRAYER_NAMES[prayer]} began · ${esc(city.name)}</div>` : '');
+  try {
+    await listener.play(voice, prayer === 0);
+  } catch (e) {
+    console.error(e);
+    stopListening();
+    return;
+  }
+  // Journey: travel gently toward the community while the voice plays (camera only; audio is never sped up).
+  if (pick) main.flyTo(masjids.lat[pick.idx], masjids.lon[pick.idx], 1.9, 9000);
+}
+function stopListening() {
+  A.listener.stop();
+  $('caption').hidden = true;
+  $('voiceCredit').hidden = true;
+  document.body.classList.remove('listening');
+  currentListen = null;
+}
+
+// ---------- masjid card ----------
+async function openMasjid(i: number) {
+  const { masjids } = A;
+  const lat = masjids.lat[i], lon = masjids.lon[i];
+  const prof = PROFILE_LIST[masjids.profile[i]]!;
+  const city = A.cities[masjids.city[i]] ?? nearestCity(lat, lon);
+  const tz = city?.tz;
+  const now = clock.now();
+  const day = Math.floor(now / DAY) * DAY;
+  const t = computeDay(lat, lon, day, prof);
+  const evs: [string, number][] = [['Fajr', t.fajr], ['Sunrise', t.sunrise], ['Dhuhr', t.dhuhr], ['Asr', t.asr], ['Maghrib', t.maghrib], ['Isha', t.isha]];
+  // "now" = the latest prayer (not sunrise) that began within the last 20 minutes.
+  let nowName = '';
+  for (const [n, ms] of evs) if (n !== 'Sunrise' && now >= ms && now - ms < 20 * 60000) nowName = n;
+  const meta = await masjidMeta(i).catch(() => null);
+  const name = meta?.[0] || meta?.[2] || 'Masjid';
+  $('mName').textContent = name;
+  $('mName').lang = meta?.[0] && /[؀-ۿ]/.test(meta[0]) ? 'ar' : '';
+  $('mSub').textContent = [meta?.[1] && meta[1] !== name ? meta[1] : '', city ? `${city.name}, ${city.country}` : ''].filter(Boolean).join(' · ');
+  $('mTimes').innerHTML = evs.map(([n, ms]) => `<li class="${n === nowName ? 'now' : ''}"><span>${n}${n === nowName ? '<span class="tag">now</span>' : ''}</span><span>${Number.isFinite(ms) ? fmtTime(ms, tz) : '—'}</span></li>`).join('');
+  const cls = ['Active place of worship', 'Built as a mosque (current use unconfirmed)', 'Musallā (prayer space)'][masjids.cls[i]];
+  const osm = meta?.[3] ? `https://www.openstreetmap.org/${({ n: 'node', w: 'way', r: 'relation' } as any)[meta[3][0]]}/${meta[3].slice(1)}` : '';
+  $('mMeta').innerHTML = [
+    `Source: calculated · ${esc(prof.label)}`,
+    `<span title="${esc(prof.provenance ?? '')}">Method is a country preset; this masjid’s own timetable may differ.</span>`,
+    `Qibla ${Math.round(qiblaBearing(lat, lon))}° from north`,
+    `${cls}${osm ? ` · <a href="${osm}" target="_blank" rel="noopener">OpenStreetMap</a>` : ''}`,
+    tz ? `Times shown in ${esc(tz.replace(/_/g, ' '))}` : '',
+  ].filter(Boolean).join('<br>');
+  $('masjidCard').hidden = false;
+  $('mListen').onclick = () => {
+    const nowMin = (now - A.live.dayMs) / 60000;
+    const p = Math.max(0, ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].indexOf(nowName));
+    void nowMin;
+    startListening({ idx: i, prayer: p });
+  };
+  $('mOrbit').onclick = () => { $('masjidCard').hidden = true; main.flyTo(lat, lon, 4.2, 2200); };
+  main.flyTo(lat, lon, 1.12, 2800);
+}
+
+// ---------- explain ----------
+function openHow(section?: string) {
+  $('howBody').innerHTML = section === 'count' ? countHTML(A) : explainHTML(A);
+  $('howPanel').hidden = false;
+  if (section === 'credits') $('howBody').querySelector('#credits')?.scrollIntoView();
+}
+
+// ---------- init ----------
+export function initUI(app: any) {
+  A = app;
+  import('../main.ts').then((m) => (main = m));
+
+  $('openingListen').onclick = () => { ui.endOpening(); startListening(); };
+  $('openingEnter').onclick = () => ui.endOpening();
+  setTimeout(() => { if (!ui.openingDone && clock.live) ui.endOpening(); }, 12000);
+
+  $('listenBtn').onclick = () => (A.listener.playing ? stopListening() : startListening());
+  A.listener.onState = (p: boolean) => {
+    $('listenBtn').classList.toggle('playing', p);
+    $('listenText').textContent = p ? 'Stop' : 'Listen';
+  };
+  A.listener.onEnd = () => {
+    $('capTranslit').textContent = '';
+    $('capTrans').innerHTML = `<button class="link-btn" id="nextListen" type="button">Listen to the next one?</button>`;
+    $('nextListen').onclick = () => startListening();
+    setTimeout(() => { if (!A.listener.playing) stopListening(); }, 12000);
+  };
+
+  // Timeline
+  const r = $<HTMLInputElement>('tlRange');
+  r.oninput = () => clock.set(clock.realNow() + +r.value * 60000);
+  $('tlBack').onclick = () => clock.set(clock.now() - 3600_000);
+  $('tlFwd').onclick = () => clock.set(clock.now() + 3600_000);
+  $<HTMLSelectElement>('tlSpeed').onchange = (e) => clock.setSpeed(+(e.target as HTMLSelectElement).value);
+  $('returnNow').onclick = () => { clock.reset(); $<HTMLSelectElement>('tlSpeed').value = '1'; };
+
+  // Toggles
+  const toggle = (id: string, fn: (on: boolean) => void, init: boolean) => {
+    const b = $(id);
+    b.setAttribute('aria-pressed', String(init));
+    fn(init);
+    b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); fn(on); };
+  };
+  queueMicrotask(() => {
+    toggle('qiblaToggle', (on) => A.qibla?.setEnabled(on), true);
+    toggle('coverageToggle', (on) => (A.globe.uCoverage.value = on ? 1 : 0), false);
+  });
+  $('howToggle').onclick = () => openHow();
+  $('howCount').onclick = () => openHow('count');
+  $('howClose').onclick = () => ($('howPanel').hidden = true);
+  $('masjidClose').onclick = () => ($('masjidCard').hidden = true);
+
+  // Click a light → masjid card (ignore drags).
+  let down: [number, number] | null = null;
+  const stage = $('stage');
+  stage.addEventListener('pointerdown', (e) => (down = [e.clientX, e.clientY]));
+  stage.addEventListener('pointerup', (e) => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    ui.endOpening();
+    const i = main?.pickMasjid(e.clientX, e.clientY) ?? -1;
+    if (i >= 0) openMasjid(i);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { $('masjidCard').hidden = true; $('howPanel').hidden = true; }
+  });
+}

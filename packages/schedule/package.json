@@ -1,0 +1,16 @@
+{
+  "name": "@endless-adhan/schedule",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Canonical prayer-time engine for The Endless Adhān (float64 CPU, batch path, event index).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --root ../.. packages/schedule",
+    "typecheck": "tsc --noEmit -p .",
+    "bench": "node scripts/bench.ts",
+    "gap": "node scripts/gap.ts"
+  }
+}

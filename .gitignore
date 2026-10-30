@@ -1,2 +1,7 @@
 research/codex-*.log
 art/logs/
+node_modules/
+dist/
+shots/
+pipeline/raw/
+pipeline/out/masjids-odbl.csv

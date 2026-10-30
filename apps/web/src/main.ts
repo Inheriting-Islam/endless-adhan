@@ -1,0 +1,200 @@
+import './styles.css';
+import { Globe, PRAYER_COLORS, PRAYER_NAMES } from './globe/globe.ts';
+import { MasjidLayer, loadMasjids, type MasjidData } from './globe/masjids.ts';
+import { QiblaLines } from './globe/qibla.ts';
+import { clock } from './clock.ts';
+import { subsolar, guessHomeLon, toXYZ, fromXYZ, distanceKm } from './geo.ts';
+import { LiveIndex, type CityRow } from './live.ts';
+import { computeDay } from '@schedule/engine.ts';
+import { PROFILE_LIST, profileIndexForCountry } from '@schedule/profiles.ts';
+import { initUI, ui } from './ui/ui.ts';
+import { Listener } from './audio/listen.ts';
+import * as THREE from 'three/webgpu';
+
+const DAY = 86_400_000;
+
+// ---------- worker RPC ----------
+const worker = new Worker(new URL('./workers/schedule.worker.ts', import.meta.url), { type: 'module' });
+let reqId = 0;
+const pending = new Map<number, (v: any) => void>();
+worker.onmessage = (e) => {
+  const f = pending.get(e.data.id);
+  pending.delete(e.data.id);
+  if (e.data.error) console.error('[worker]', e.data.error);
+  f?.(e.data);
+};
+function ask<T = any>(msg: object, transfer: Transferable[] = []): Promise<T> {
+  const id = ++reqId;
+  return new Promise((res) => { pending.set(id, res); worker.postMessage({ id, ...msg }, transfer); });
+}
+
+// ---------- state ----------
+export const app = {
+  globe: new Globe(document.getElementById('stage')!),
+  masjids: null as MasjidData | null,
+  layer: null as MasjidLayer | null,
+  qibla: null as QiblaLines | null,
+  live: null as LiveIndex | null,
+  cities: [] as CityRow[],
+  home: null as null | { name: string; cc: string; country: string; lat: number; lon: number; tz: string },
+  listener: new Listener(),
+  fieldDay: -1,
+  schedDay: -1,
+  schedBusy: false,
+};
+(window as any).__app = app;
+
+function nowMinRel(dayMs: number) { return (clock.now() - dayMs) / 60000; }
+
+async function boot() {
+  const { globe } = app;
+  initUI(app);
+  await globe.init();
+
+  const q = new URLSearchParams(location.search);
+  const at = q.get('at');
+  if (at && !Number.isNaN(Date.parse(at))) clock.set(Date.parse(at));
+  const ll = q.get('ll')?.split(',').map(Number);
+  if (ll && ll.length >= 2 && ll.every(Number.isFinite)) globe.lookAt(ll[0]!, ll[1]!, ll[2] ?? 4.2);
+  else globe.lookAt(20, guessHomeLon() + 20, 4.4);
+  if (q.has('skip')) ui.skipOpening();
+
+  const [grid, masjids, cities, tzCities] = await Promise.all([
+    fetch('/data/profile-grid.bin').then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
+    loadMasjids(),
+    fetch('/data/cities.json').then((r) => r.json()),
+    fetch('/data/tz-cities.json').then((r) => r.json()),
+  ]);
+  app.cities = cities.map((c: any[]) => ({ name: c[0], cc: c[1], country: c[2], lat: c[3], lon: c[4], pop: c[5], n: c[6], tz: c[7] }));
+  app.masjids = masjids;
+
+  // Home: the largest city in the browser's time zone (no location request).
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('ea.home') || 'null'); } catch { return null; } })();
+  const t = saved ?? (tzCities[tz] ? { name: tzCities[tz][0], cc: tzCities[tz][1], country: tzCities[tz][2], lat: tzCities[tz][3], lon: tzCities[tz][4], tz } : null);
+  app.home = t;
+
+  const maxPts = globe.tier === 'high' ? 400_000 : globe.tier === 'medium' ? 200_000 : 90_000;
+  app.layer = new MasjidLayer(globe.scene, masjids, maxPts);
+  app.qibla = new QiblaLines(globe.scene);
+
+  await ask({ kind: 'loadMasjids', data: { lat: masjids.lat, lon: masjids.lon, profile: masjids.profile, city: masjids.city, nCities: masjids.nCities } });
+
+  globe.addFrameHook(() => frame(grid));
+  setInterval(tick, 1000);
+  tick();
+  ui.setStatus(`${globe.backend === 'webgpu' ? 'WebGPU' : 'WebGL 2'} · ${globe.tier} · ${masjids.n.toLocaleString()} mapped places · OSM data ${new Date((await fetch('/data/manifest.json').then((r) => r.json())).data).toISOString().slice(0, 10)}`);
+  (window as any).__ready = true;
+}
+
+function frame(grid: Uint8Array) {
+  const { globe, layer } = app;
+  const now = clock.now();
+  const day = Math.floor(now / DAY) * DAY;
+  const s = subsolar(now);
+  globe.setSun(s.lat, s.lon);
+
+  if (day !== app.fieldDay) {
+    app.fieldDay = day;
+    ask<{ tex: Uint16Array[] }>({ kind: 'field', dayMs: day, grid }).then((r) => { if (app.fieldDay === day) globe.setField(r.tex); });
+  }
+  globe.uNow.value = (now - day) / 60000;
+
+  if (day !== app.schedDay && !app.schedBusy) {
+    app.schedBusy = true;
+    ask<any>({ kind: 'masjids', dayMs: day }).then((r) => {
+      app.schedBusy = false;
+      app.schedDay = day;
+      layer!.setSchedules(r.slots);
+      app.live = new LiveIndex(day, r.evMin, r.evIdx, r.cityEvents);
+      layer!.dayMs = day;
+      console.log(`schedules ${Math.round(r.ms)} ms`);
+      tick();
+    });
+  }
+  if (layer && app.schedDay > 0) layer.uNow.value = (now - app.schedDay) / 60000;
+  if (layer) layer.uDist.value = globe.camera.position.length();
+  app.qibla?.update(globe.camera.position.length());
+  ui.frame(now);
+}
+
+function tick() {
+  const { live, masjids } = app;
+  ui.updateClock(clock.now());
+  if (!live || !masjids) return;
+  const nowMin = nowMinRel(live.dayMs);
+  const by = live.enteringByPrayer(nowMin);
+  ui.setCounter(by);
+  const recent = live.recentCities(nowMin, 4);
+  ui.setTicker(recent.map((e) => ({ ...e, c: app.cities[e.city]! })));
+  ui.setNext(nextPrayerForHome());
+  // Qibla lines from a sample of masjids entering now.
+  const pts = live.enteringPoints(nowMin, 60);
+  app.qibla?.setSources(pts.slice(0, 260).map((p) => [masjids.lat[p.idx]!, masjids.lon[p.idx]!, p.prayer] as [number, number, number]));
+}
+
+export function nextPrayerForHome() {
+  const h = app.home;
+  if (!h) return null;
+  const now = clock.now();
+  const prof = PROFILE_LIST[profileIndexForCountry(h.cc)]!;
+  for (let d = -1; d <= 1; d++) {
+    const day = Math.floor(now / DAY) * DAY + d * DAY;
+    const t = computeDay(h.lat, h.lon, day, prof);
+    const evs: [string, number][] = [['Fajr', t.fajr], ['Dhuhr', t.dhuhr], ['Asr', t.asr], ['Maghrib', t.maghrib], ['Isha', t.isha]];
+    for (const [name, ms] of evs) if (ms > now) return { name, ms, place: h.name, profile: prof.label };
+  }
+  return null;
+}
+
+/** Nearest drawn masjid to a screen point (within ~14 px). */
+export function pickMasjid(clientX: number, clientY: number): number {
+  const { globe, masjids } = app;
+  if (!masjids) return -1;
+  const rect = globe.renderer.domElement.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(ndc, globe.camera);
+  const hit = ray.intersectObject(globe.earth, false)[0];
+  if (!hit) return -1;
+  const { lat, lon } = fromXYZ(hit.point.x, hit.point.y, hit.point.z);
+  // Search radius in km from the camera's height and ~14 px.
+  const h = (globe.camera.position.length() - 1) * 6371;
+  const kmPerPx = (2 * h * Math.tan((globe.camera.fov * Math.PI) / 360)) / rect.height;
+  const r = Math.max(0.05, 14 * kmPerPx);
+  let best = -1, bd = r;
+  const dLat = r / 111, dLon = r / (111 * Math.max(0.05, Math.cos((lat * Math.PI) / 180)));
+  for (let i = 0; i < masjids.n; i++) {
+    const a = masjids.lat[i]!, b = masjids.lon[i]!;
+    if (Math.abs(a - lat) > dLat || Math.abs(b - lon) > dLon) continue;
+    const d = distanceKm(lat, lon, a, b);
+    if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+
+export function flyTo(lat: number, lon: number, dist: number, ms = 2600) {
+  const { globe } = app;
+  const from = globe.camera.position.clone();
+  const to = new THREE.Vector3(...(toXYZ(lat, lon, dist) as [number, number, number]));
+  const r0 = from.length(), r1 = dist;
+  const a = from.clone().normalize(), b = to.clone().normalize();
+  const t0 = performance.now();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return new Promise<void>((done) => {
+    const step = () => {
+      const t = reduce ? 1 : Math.min(1, (performance.now() - t0) / ms);
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const dir = a.clone().lerp(b, e).normalize();
+      // Rise a little mid-flight for a sense of travel.
+      const lift = Math.sin(Math.PI * e) * Math.min(1.2, a.angleTo(b) * 0.9);
+      globe.camera.position.copy(dir.multiplyScalar(r0 + (r1 - r0) * e + lift));
+      globe.camera.lookAt(0, 0, 0);
+      if (t < 1) requestAnimationFrame(step); else { globe.controls.update(); done(); }
+    };
+    step();
+  });
+}
+
+export { PRAYER_COLORS, PRAYER_NAMES, ask };
+boot().catch((e) => { console.error(e); ui.setStatus('Could not start: ' + e.message); });
