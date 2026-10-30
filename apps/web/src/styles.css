@@ -242,3 +242,9 @@ body.opening-active .landmarks, body.screen-mode .landmarks, body.listening .lan
 .dive-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; opacity: 0; transition: opacity 0.9s ease; }
 .dive-attrib { position: fixed; left: 50%; transform: translateX(-50%); bottom: 4px; z-index: 9; font-size: 11px; color: #fff; text-shadow: 0 1px 3px #000; max-width: 90vw; text-align: center; }
 body.diving .ticker, body.diving .counter, body.diving .timeline, body.diving .toggles, body.diving .landmarks, body.diving .status, body.diving .next { opacity: 0; pointer-events: none; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* No-3D fallback: the counter and ticker still work */
+body.no-3d #stage { background: radial-gradient(ellipse at 50% 60%, #0d1a2e 0%, #05070b 70%); }
+.no3d-note { position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%); width: min(90vw, 520px); text-align: center; color: var(--muted); font-size: 14px; line-height: 1.6; }
+body.no-3d #qiblaToggle, body.no-3d #coverageToggle, body.no-3d #shareBtn { display: none; }

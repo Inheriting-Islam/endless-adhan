@@ -26,7 +26,7 @@
 
   <aside class="panel ticker" id="ticker" aria-label="Prayer times beginning now">
     <h2>Now</h2>
-    <ol id="tickerList" aria-live="polite"></ol>
+    <ol id="tickerList"></ol>
   </aside>
 
   <div class="panel next" id="nextCard">
@@ -100,6 +100,7 @@
     <div id="howBody"></div>
   </aside>
 
+  <div class="sr-only" id="srLive" aria-live="polite"></div>
   <footer class="status" id="status"></footer>
   <noscript><p class="noscript">The Endless Adhān shows each prayer time beginning across the Earth. It needs JavaScript.</p></noscript>
   <script type="module" src="/src/main.ts"></script>

@@ -4,7 +4,7 @@ const [url, out, w = '1536', h = '1024', wait = '6000', js = ''] = process.argv.
 const browser = await puppeteer.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: 'new',
-  args: ['--enable-unsafe-webgpu', '--enable-features=Vulkan,WebGPU', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
+  args: process.env.NO3D ? ['--disable-webgl', '--disable-webgpu', '--disable-features=WebGPU', '--disable-3d-apis'] : ['--enable-unsafe-webgpu', '--enable-features=Vulkan,WebGPU', '--use-angle=metal', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
 });
 const page = await browser.newPage();
 await page.setViewport({ width: +w, height: +h, deviceScaleFactor: 1 });

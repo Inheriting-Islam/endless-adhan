@@ -54,7 +54,12 @@ function nowMinRel(dayMs: number) { return (clock.now() - dayMs) / 60000; }
 async function boot() {
   const { globe } = app;
   initUI(app);
-  await globe.init();
+  try {
+    await globe.init();
+  } catch (e) {
+    console.warn('3D unavailable, running without the globe', e);
+    return bootNo3D();
+  }
 
   const q = new URLSearchParams(location.search);
   const at = q.get('at');
@@ -134,7 +139,7 @@ function tick() {
   if (!live || !masjids) return;
   const nowMin = nowMinRel(live.dayMs);
   // Ramadan presentation (Umm al-Qura at the view centre; local announcements may differ by a day).
-  const cp = app.globe.camera.position, c = fromXYZ(cp.x, cp.y, cp.z);
+  const cp = app.globe.camera.position, c = app.globe.renderer ? fromXYZ(cp.x, cp.y, cp.z) : { lon: app.home?.lon ?? 0 };
   const ram = isRamadan(clock.now(), c.lon);
   if (ram !== ramadanView) { setRamadanView(ram); document.body.classList.toggle('ramadan', ram); ui.setRamadan(ram); }
   const by = live.enteringByPrayer(nowMin);
@@ -150,6 +155,42 @@ function tick() {
     const pts = live.enteringPoints(nowMin, 60);
     app.qibla?.setSources(pts.slice(0, 260).map((p) => [masjids.lat[p.idx]!, masjids.lon[p.idx]!, p.prayer] as [number, number, number]));
   }
+}
+
+/** Devices without WebGPU or WebGL2: no globe, but the live counter, ticker and next prayer still run. */
+async function bootNo3D() {
+  document.body.classList.add('no-3d');
+  ui.skipOpening();
+  const note = document.createElement('p');
+  note.className = 'no3d-note';
+  note.textContent = 'This device can’t draw the 3D globe, but the live count below is the same everywhere.';
+  document.body.appendChild(note);
+  const [masjids, cities, tzCities] = await Promise.all([
+    loadMasjids(), fetch('/data/cities.json').then((r) => r.json()), fetch('/data/tz-cities.json').then((r) => r.json()),
+  ]);
+  app.masjids = masjids;
+  app.cities = cities.map((c: any[]) => ({ name: c[0], cc: c[1], country: c[2], lat: c[3], lon: c[4], pop: c[5], n: c[6], tz: c[7] }));
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (tzCities[tz]) app.home = { name: tzCities[tz][0], cc: tzCities[tz][1], country: tzCities[tz][2], lat: tzCities[tz][3], lon: tzCities[tz][4], tz };
+  await ask({ kind: 'loadMasjids', data: { lat: masjids.lat, lon: masjids.lon, profile: masjids.profile, city: masjids.city, nCities: masjids.nCities } });
+  const refresh = async () => {
+    const day = Math.floor(clock.now() / DAY) * DAY;
+    if (day === app.schedDay) return;
+    const r = await ask<any>({ kind: 'masjids', dayMs: day });
+    app.schedDay = day;
+    app.live = new LiveIndex(day, r.evMin, r.evIdx, r.cityEvents);
+  };
+  await refresh();
+  setInterval(async () => {
+    await refresh();
+    const live = app.live!, nowMin = (clock.now() - live.dayMs) / 60000;
+    ui.setCounter(live.enteringByPrayer(nowMin));
+    ui.setTicker(live.recentCities(nowMin, 4).map((e) => ({ ...e, c: app.cities[e.city]! })));
+    ui.setNext(nextPrayerForHome());
+    ui.updateClock(clock.now());
+  }, 1000);
+  ui.setStatus(`Without 3D · ${masjids.n.toLocaleString()} mapped places`);
+  (window as any).__ready = true;
 }
 
 export function nextPrayerForHome() {

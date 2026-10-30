@@ -42,6 +42,7 @@ export class Globe {
   constructor(private host: HTMLElement) {}
 
   async init() {
+    if (new URLSearchParams(location.search).has('no3d')) throw new Error('3D disabled by ?no3d (testing the fallback)');
     const r = new THREE.WebGPURenderer({ antialias: true, alpha: false });
     await r.init();
     this.renderer = r;

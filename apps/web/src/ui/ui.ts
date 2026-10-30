@@ -38,6 +38,7 @@ function nearestCity(lat: number, lon: number): CityRow | null {
 // The dive module (Google tiles + a WebGL renderer) loads only when a dive starts.
 const DIVE_ON = !!(import.meta as any).env?.VITE_GOOGLE_MAPS_KEY;
 let dive: any = null;
+let lastAnnounce = 0;
 let currentListen: { idx: number; prayer: number; city: CityRow | null } | null = null;
 const wave: Uint8Array<ArrayBuffer> = new Uint8Array(512);
 
@@ -65,6 +66,12 @@ export const ui = {
 
   setCounter(by: number[]) {
     const total = by.reduce((a, b) => a + b, 0);
+    // Screen readers: at most one announcement every 30 s.
+    const t = Date.now();
+    if (t - lastAnnounce > 30_000) {
+      lastAnnounce = t;
+      $('srLive').textContent = `${num(total)} ${tr().counter}.`;
+    }
     $('counterNum').textContent = num(total);
     $('counter').title = by.map((n, p) => `${PRAYER_NAMES[p]}: ${n.toLocaleString()}`).join(' · ');
   },
