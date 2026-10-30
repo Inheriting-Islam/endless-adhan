@@ -82,6 +82,8 @@ export class Globe {
   }
 
   private pickTier(): Tier {
+    const forced = new URLSearchParams(location.search).get('tier');
+    if (forced === 'high' || forced === 'medium' || forced === 'low') return forced;
     const small = Math.min(screen.width, screen.height) < 700;
     const mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 8;
     if (small || mem <= 3) return 'low';
