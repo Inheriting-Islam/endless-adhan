@@ -55,7 +55,7 @@ export async function makeShareCard(A: any): Promise<{ blob: Blob; text: string;
   const prof = PROFILE_LIST[profileIndexForCountry(home.cc)]!;
   const date = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: home.tz }).format(now);
   g.fillText(`${date} · calculated times (${prof.label})`, 64, 520);
-  g.fillText('OpenStreetMap masjids · NASA imagery', 64, 548);
+  g.fillText('Masjids © OpenStreetMap contributors (ODbL) · NASA imagery', 64, 548);
   g.fillStyle = '#f0cf8a';
   g.fillText(location.host || 'endless-adhan', 64, 582);
 

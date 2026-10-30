@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Every mapped masjid as a GPU point. Each carries its 15 event minutes (5 prayers × D-1, D, D+1,
 // relative to 0h UTC of D) from the canonical CPU engine; the shader only compares them with "now".
+import { dataUrl } from '../data.ts';
 import * as THREE from 'three/webgpu';
 import {
   float, vec3, vec4, uv, length, smoothstep, select, min, max, exp, instancedBufferAttribute, uniform, mix, sin, hash, instanceIndex, clamp,
@@ -18,7 +19,7 @@ export interface MasjidData {
   nCities: number;
 }
 
-export async function loadMasjids(url = '/data/masjids.bin'): Promise<MasjidData> {
+export async function loadMasjids(url = dataUrl('masjids.bin')): Promise<MasjidData> {
   const buf = await (await fetch(url)).arrayBuffer();
   const dv = new DataView(buf);
   const magic = String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3));

@@ -4,6 +4,7 @@
 //  • polygon index (same latitude-bucket even-odd test as pipeline/geo.mjs) for zone polygons
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 export const ROOT = path.resolve(import.meta.dirname, '../..');
 export const RAW = path.join(ROOT, 'pipeline/raw/timetables');
@@ -35,6 +36,11 @@ export async function politeGet(url, cacheName, { delayMs = 1500, method = 'GET'
       });
       break;
     } catch (err) {
+      // Some government hosts (habous.gov.ma) send an incomplete certificate chain that Node rejects but the
+      // system TLS stack completes (AIA). Fall back to the system curl, which still verifies the certificate.
+      if (method === 'GET' && /UNABLE_TO_VERIFY_LEAF_SIGNATURE|UNABLE_TO_GET_ISSUER_CERT/.test(String(err.cause?.code ?? err.code))) {
+        return curlGet(url, file);
+      }
       if (attempt === 2) throw err;
       await sleep(5000 * (attempt + 1));
     }
@@ -46,6 +52,19 @@ export async function politeGet(url, cacheName, { delayMs = 1500, method = 'GET'
     fs.writeFileSync(file, buf);
   }
   return { status: res.status, body: buf, cached: false };
+}
+
+function curlGet(url, file) {
+  const tmp = file + '.part';
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  let code = '0';
+  try { code = execFileSync('curl', ['-sS', '-L', '-m', '60', '-A', UA, '-o', tmp, '-w', '%{http_code}', url]).toString().trim(); }
+  catch (err) { console.warn(`curl ${url}: ${String(err.stderr ?? err.message).trim()}`); }
+  lastFetch = Date.now();
+  const status = +code;
+  const buf = fs.existsSync(tmp) ? fs.readFileSync(tmp) : Buffer.alloc(0);
+  if (status >= 200 && status < 300) fs.renameSync(tmp, file); else fs.rmSync(tmp, { force: true });
+  return { status, body: buf, cached: false };
 }
 
 /** "05:44", "5:44", "05:44:00" → minutes after local midnight; anything else → -1. */

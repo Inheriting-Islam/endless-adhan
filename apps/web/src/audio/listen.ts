@@ -33,6 +33,7 @@ export class Listener {
   private analyser: AnalyserNode | null = null;
   private gain: GainNode | null = null;
   playing = false;
+  private stopTimer = 0;
   voice: Voice | null = null;
   phrases: Phrase[] = [];
   onState: (playing: boolean) => void = () => {};
@@ -62,6 +63,7 @@ export class Listener {
   }
 
   async play(v: Voice, isFajr: boolean) {
+    clearTimeout(this.stopTimer); // a pending stop must not pause the new recording
     this.ensure();
     await this.ctx!.resume();
     this.voice = v;
@@ -88,7 +90,7 @@ export class Listener {
     this.gain!.gain.linearRampToValueAtTime(0, t + 1.2);
     this.playing = false;
     this.onState(false);
-    setTimeout(() => this.el?.pause(), 1250);
+    this.stopTimer = window.setTimeout(() => { if (!this.playing) this.el?.pause(); }, 1250);
   }
 
   /** Current phrase index by timing, or -1 when untimed. */

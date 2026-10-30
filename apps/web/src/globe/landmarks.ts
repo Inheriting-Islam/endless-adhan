@@ -4,7 +4,7 @@
 import * as THREE from 'three/webgpu';
 import { toXYZ } from '../geo.ts';
 
-export interface Landmark { qid: string; name: string; nameAr: string; lat: number; lon: number; cc: string; sl: number; idx: number; image: string; pos: THREE.Vector3; el: HTMLButtonElement }
+export interface Landmark { qid: string; name: string; nameAr: string; lat: number; lon: number; cc: string; sl: number; idx: number; image: string; artist: string; licence: string; licenceUrl: string; pos: THREE.Vector3; el: HTMLButtonElement }
 
 export class Landmarks {
   list: Landmark[] = [];
@@ -25,7 +25,7 @@ export class Landmarks {
       el.innerHTML = `<span class="lm-dot"></span><span class="lm-name"></span>`;
       el.querySelector('.lm-name')!.textContent = r[1];
       el.dataset.rank = String(rank);
-      const l: Landmark = { qid: r[0], name: r[1], nameAr: r[2], lat: r[3], lon: r[4], cc: r[5], sl: r[6], idx: r[7], image: r[8], pos: new THREE.Vector3(p[0], p[1], p[2]), el };
+      const l: Landmark = { qid: r[0], name: r[1], nameAr: r[2], lat: r[3], lon: r[4], cc: r[5], sl: r[6], idx: r[7], image: r[8], artist: r[9] ?? '', licence: r[10] ?? '', licenceUrl: r[11] ?? '', pos: new THREE.Vector3(p[0], p[1], p[2]), el };
       el.onclick = (e) => { e.stopPropagation(); this.onPick(l); };
       this.host.appendChild(el);
       this.list.push(l);

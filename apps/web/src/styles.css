@@ -81,11 +81,10 @@ body.opening-active .toggles, body.opening-active .status { opacity: 0; pointer-
 .ticker { position: fixed; left: var(--gutter); top: 30vh; width: 270px; padding: 14px 0 6px; z-index: 5; }
 .ticker h2 { margin: 0 18px 8px; font-size: 22px; font-weight: 500; font-family: var(--sans); }
 .ticker ol { list-style: none; margin: 0; padding: 0; }
-.ticker li {
-  display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-top: 1px solid var(--line);
-  font-size: 14px; cursor: pointer; animation: tickIn 0.8s ease;
-}
-.ticker li:hover { background: rgba(255, 255, 255, 0.04); }
+.ticker li { border-top: 1px solid var(--line); animation: tickIn 0.8s ease; font-size: 14px; }
+.ticker li.what { padding: 10px 18px; }
+.tick-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 18px; background: none; border: 0; text-align: start; font-size: inherit; min-width: 0; }
+.tick-btn:hover { background: rgba(255, 255, 255, 0.04); }
 .ticker .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 10px currentColor; background: currentColor; }
 .ticker .where { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ticker .what { color: var(--muted); }
@@ -169,7 +168,8 @@ body.listening .counter { opacity: 0; pointer-events: none; }
   .chip { white-space: nowrap; flex: none; font-size: 12px; padding: 6px 12px; }
   .ticker { top: auto; bottom: 200px; left: 16px; right: 16px; width: auto; padding: 8px 0 2px; }
   .ticker h2 { display: none; }
-  .ticker li { padding: 7px 14px; font-size: 13px; }
+  .ticker li { font-size: 13px; }
+  .tick-btn { padding: 7px 14px; }
   .ticker li:nth-child(n+3) { display: none; }
   .counter { bottom: 112px; }
   .counter-num { font-size: 52px; }
@@ -277,3 +277,8 @@ body.listening .timeline { opacity: 0; pointer-events: none; transform: translat
 body.listening .caption { bottom: 48px; }
 body.listening .credit { bottom: 28px; }
 @media (max-width: 760px) { body.listening .caption { bottom: 70px; } }
+
+.sc-note { margin-top: 1.4vh; color: var(--muted); font-size: clamp(11px, 0.9vw, 16px); line-height: 1.5; }
+
+.counter.stale .counter-num { opacity: 0.25; }
+.counter.stale .counter-label::after { content: ' · updating…'; color: var(--muted); }

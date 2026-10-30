@@ -8,7 +8,7 @@
 // --phrases "0.9,18.0,…" (seconds) after listening, or the site will show untimed captions.
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'apps/web/public/audio');
@@ -22,6 +22,8 @@ const id = opt('id');
 const credit = opt('credit');
 if (!id || !credit) { console.error('--id and --credit are required (consent and credit are part of the release, 06)'); process.exit(1); }
 
+// Safe slug only: the id becomes file names (Codex review #18).
+if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(id)) { console.error('--id must be a lowercase slug like hamza-regular'); process.exit(1); }
 const fajr = flag('fajr');
 const af = 'loudnorm=I=-16:TP=-1.5:LRA=11';
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-ac', '1', '-af', af, '-c:a', 'libopus', '-b:a', '64k', path.join(OUT, `${id}.ogg`)]);
@@ -31,7 +33,7 @@ execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', file, '-ac', '1', '-af', af, 
 let phrases;
 if (opt('phrases')) phrases = opt('phrases').split(',').map(Number);
 else {
-  const err = execFileSync('sh', ['-c', `ffmpeg -hide_banner -i "${path.join(OUT, `${id}.ogg`)}" -af silencedetect=noise=-30dB:d=0.5 -f null - 2>&1`]).toString();
+  const err = spawnSync('ffmpeg', ['-hide_banner', '-i', path.join(OUT, `${id}.ogg`), '-af', 'silencedetect=noise=-30dB:d=0.5', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
   const ends = [...err.matchAll(/silence_end: ([\d.]+)/g)].map((m) => +m[1]);
   const dur = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path.join(OUT, `${id}.ogg`)]).toString();
   phrases = [...new Set(ends.filter((t) => t < dur - 1).map((t) => +t.toFixed(2)))];

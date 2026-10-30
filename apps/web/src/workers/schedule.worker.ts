@@ -5,6 +5,7 @@ import { DataUtils } from 'three';
 import { computeDayBatch, SLOTS, UNAVAILABLE } from '@schedule/batch.ts';
 import { PROFILE_INDEX } from '@schedule/profiles.ts';
 import { isRamadanNight } from '@schedule/hijri.ts';
+import { zoneDayMinutes, type AuthorityTimetable, type ZoneTable } from '../timetables.ts';
 
 const DAY = 86_400_000;
 
@@ -24,6 +25,55 @@ const HALF_NONE = 65000;
 export const FIELD_BASE = [300, 735, 900, 1080, 1170];
 
 let masjids: { lat: Float32Array; lon: Float32Array; profile: Uint8Array; city: Int32Array; nCities: number } | null = null;
+
+// Official authority timetables (docs/04 "Timetable profiles"): assigned masjids take the published times.
+let tt: { assign: Int16Array; zones: ZoneTable['zones']; docs: Map<string, AuthorityTimetable> } | null = null;
+
+async function loadTimetables(base: string) {
+  const b = new URL(base.endsWith('/') ? base : base + '/', self.location.href);
+  const [zones, buf] = await Promise.all([
+    fetch(new URL('zones.json', b)).then((r) => { if (!r.ok) throw new Error(`zones.json HTTP ${r.status}`); return r.json() as Promise<ZoneTable>; }),
+    fetch(new URL('assign.bin', b)).then((r) => { if (!r.ok) throw new Error(`assign.bin HTTP ${r.status}`); return r.arrayBuffer(); }),
+  ]);
+  const assign = new Int16Array(buf);
+  if (masjids && assign.length !== masjids.lat.length) throw new Error(`timetable assignment is for ${assign.length} masjids, data has ${masjids.lat.length}: re-run npm run timetables`);
+  const docs = new Map<string, AuthorityTimetable>();
+  await Promise.all(Object.entries(zones.authorities).filter(([, a]) => a.assigned > 0).map(async ([name, a]) => {
+    const r = await fetch(new URL(a.file, b));
+    if (r.ok) docs.set(name, await r.json());
+  }));
+  tt = { assign, zones: zones.zones, docs };
+  return Object.fromEntries([...docs].map(([k, d]) => [k, { from: d.from, days: d.days }]));
+}
+
+/**
+ * Overwrite formula times (in place) with timetable times for assigned masjids on local date D (UTC date of dayMs).
+ * Returns the per-masjid source flag (0 formula, 1 timetable) when `flags` is given.
+ */
+function applyTimetables(times: Int16Array, dayMs: number, flags?: Uint8Array) {
+  if (!tt || !masjids || tt.assign.length !== masjids.lat.length) return;
+  const nz = tt.zones.length;
+  const zt = new Float64Array(nz * 6).fill(NaN);
+  const have = new Uint8Array(nz);
+  const tmp = new Float64Array(6);
+  for (let g = 0; g < nz; g++) {
+    const z = tt.zones[g]!;
+    const doc = tt.docs.get(z.authority);
+    if (!doc || !zoneDayMinutes(doc, z.z, dayMs, tmp)) continue;
+    zt.set(tmp, g * 6);
+    have[g] = 1;
+  }
+  const a = tt.assign;
+  for (let i = 0; i < a.length; i++) {
+    const g = a[i]!;
+    if (g < 0 || !have[g]) continue;
+    for (let k = 0; k < SLOTS; k++) {
+      const v = zt[g * 6 + k]!;
+      if (v === v) times[i * SLOTS + k] = Math.round(v);
+    }
+    if (flags) flags[i] = 1;
+  }
+}
 
 function fieldFor(dayMs: number, grid: Uint8Array) {
   const n = FIELD_W * FIELD_H;
@@ -81,7 +131,12 @@ function masjidSchedules(dayMs: number) {
   // Canonical index: all events of the 3 days, per prayer, sorted by minute (relative to D midnight).
   const evMin: Int32Array[] = [], evIdx: Int32Array[] = [];
   const counts = new Int32Array(5);
-  const all = [-1, 0, 1].map((d) => computeDayBatch(m.lat, m.lon, m.profile, dayMs + d * DAY, { ramadan: ramadanMask(m.lon, dayMs + d * DAY) }).times);
+  const source = new Uint8Array(n); // 0 formula, 1 official timetable (for day D)
+  const all = [-1, 0, 1].map((d) => {
+    const t = computeDayBatch(m.lat, m.lon, m.profile, dayMs + d * DAY, { ramadan: ramadanMask(m.lon, dayMs + d * DAY) }).times;
+    applyTimetables(t, dayMs + d * DAY, d === 0 ? source : undefined);
+    return t;
+  });
   for (let p = 0; p < 5; p++) { evMin.push(new Int32Array(n * 3)); evIdx.push(new Int32Array(n * 3)); }
   for (let di = 0; di < 3; di++) {
     const t = all[di]!, shift = (di - 1) * 1440;
@@ -129,7 +184,7 @@ function masjidSchedules(dayMs: number) {
   const ord = Array.from({ length: ce.length / 4 }, (_, k) => k).sort((a, b) => ce[a * 4]! - ce[b * 4]!);
   const cityEvents = new Float64Array(ce.length);
   ord.forEach((k, j) => cityEvents.set(ce.subarray(k * 4, k * 4 + 4), j * 4));
-  return { slots, evMin, evIdx, cityEvents };
+  return { slots, evMin, evIdx, cityEvents, source };
 }
 
 self.onmessage = (e: MessageEvent) => {
@@ -146,7 +201,13 @@ self.onmessage = (e: MessageEvent) => {
       const r = masjidSchedules(e.data.dayMs);
       const ms = performance.now() - t0;
       (self as unknown as Worker).postMessage({ id, ...r, ms },
-        [r.slots.buffer, ...r.evMin.map((a) => a.buffer), ...r.evIdx.map((a) => a.buffer), r.cityEvents.buffer]);
+        [r.slots.buffer, ...r.evMin.map((a) => a.buffer), ...r.evIdx.map((a) => a.buffer), r.cityEvents.buffer, r.source.buffer]);
+    } else if (kind === 'loadTimetables') {
+      // { kind: 'loadTimetables', base?: '/data/timetables/' } → { ok, authorities: { name: { from, days } } }
+      loadTimetables(e.data.base ?? '/data/timetables/').then(
+        (authorities) => (self as unknown as Worker).postMessage({ id, ok: true, authorities }),
+        (err) => (self as unknown as Worker).postMessage({ id, error: String(err) }),
+      );
     }
   } catch (err) {
     (self as unknown as Worker).postMessage({ id, error: String(err) });

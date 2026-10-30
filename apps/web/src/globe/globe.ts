@@ -38,6 +38,8 @@ export class Globe {
   uClouds = uniform(0);
   cloudTime = 0;
   fieldTex: THREE.DataTexture[] = [];
+  /** 1° grid of mapped-masjid density (log-scaled 0..255), for the Coverage view. */
+  densityTex = new THREE.DataTexture(new Uint8Array(360 * 180 * 4), 360, 180, THREE.RGBAFormat);
 
   private onFrame: ((dt: number) => void)[] = [];
   private last = performance.now();
@@ -108,6 +110,8 @@ export class Globe {
     this.controls.rotateSpeed = 0.12 + 0.45 * Math.min(1, (d - 1) / 2.5);
     this.controls.update();
     for (const f of this.onFrame) f(dt);
+    // Hidden behind a street-level dive: don't render two scenes at once.
+    if (document.body.classList.contains('diving') && this.host.style.opacity === '0') return;
     this.pipeline.render();
   }
 
@@ -228,13 +232,32 @@ export class Globe {
     })();
     const dayDim = mix(float(1), float(0.55), lit);
     col = col.add(band.mul(this.uBandGain).mul(dayDim).mul(0.85));
-    // Coverage view: dims everything except land, so empty areas read as unmapped, not empty.
-    mat.colorNode = vec4(mix(col, col.mul(0.35), this.uCoverage), 1);
+    // Coverage view: where masjids are mapped (gold, by density) vs land with none mapped (slate),
+    // so empty areas read as unmapped, not as places without Muslims.
+    this.densityTex.magFilter = THREE.LinearFilter;
+    this.densityTex.needsUpdate = true;
+    const dens = texture(this.densityTex, vec2(fuv.x, fuv.y)).r;
+    const land0 = texture(this.fieldTex[0]!, fuv).a;
+    const covCol = col.mul(0.18)
+      .add(vec3(0.95, 0.66, 0.26).mul(pow(dens, 1.3)).mul(0.55))
+      .add(vec3(0.16, 0.2, 0.28).mul(land0).mul(float(1).sub(smoothstep(0.0, 0.05, dens))).mul(0.12));
+    mat.colorNode = vec4(mix(col, covCol, this.uCoverage), 1);
 
     const geo = new THREE.SphereGeometry(1, 256, 128);
     this.earth = new THREE.Mesh(geo, mat);
     this.earth.renderOrder = 0;
     this.scene.add(this.earth);
+  }
+
+  setDensity(lat: Float32Array, lon: Float32Array) {
+    const c = new Float32Array(360 * 180);
+    for (let i = 0; i < lat.length; i++) {
+      const r = Math.min(179, Math.max(0, Math.floor(90 - lat[i]!))), k = Math.min(359, Math.max(0, Math.floor(lon[i]! + 180)));
+      c[r * 360 + k]!++;
+    }
+    const d = this.densityTex.image.data as Uint8Array;
+    for (let i = 0; i < c.length; i++) { const v = Math.min(255, Math.round(255 * Math.log1p(c[i]!) / Math.log1p(3000))); d[i * 4] = v; d[i * 4 + 3] = 255; }
+    this.densityTex.needsUpdate = true;
   }
 
   makeFieldTexture(data: Uint16Array) {

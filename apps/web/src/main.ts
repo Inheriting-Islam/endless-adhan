@@ -1,12 +1,13 @@
+import { dataUrl, initData } from './data.ts';
 import './styles.css';
 import { Globe, PRAYER_COLORS, PRAYER_NAMES } from './globe/globe.ts';
 import { MasjidLayer, loadMasjids, type MasjidData } from './globe/masjids.ts';
 import { QiblaLines } from './globe/qibla.ts';
 import { Landmarks } from './globe/landmarks.ts';
-import { clock } from './clock.ts';
+import { clock, syncServerTime } from './clock.ts';
 import { subsolar, guessHomeLon, toXYZ, fromXYZ, distanceKm } from './geo.ts';
 import { LiveIndex, type CityRow } from './live.ts';
-import { computeDay } from '@schedule/engine.ts';
+import { nextPrayer } from './schedule.ts';
 import { PROFILE_LIST, profileIndexForCountry } from '@schedule/profiles.ts';
 import { initUI, ui } from './ui/ui.ts';
 import { isRamadan } from '@schedule/hijri.ts';
@@ -44,6 +45,7 @@ export const app = {
   listener: new Listener(),
   focus: null as null | { idx: number; prayer: number },
   fieldDay: -1,
+  fieldBusy: false,
   schedDay: -1,
   schedBusy: false,
 };
@@ -53,7 +55,15 @@ function nowMinRel(dayMs: number) { return (clock.now() - dayMs) / 60000; }
 
 async function boot() {
   const { globe } = app;
+  const man = await initData();
   initUI(app);
+  // URL time first, so every renderer (and the fallback) shows the shared moment.
+  const q0 = new URLSearchParams(location.search);
+  const at0 = q0.get('at');
+  if (at0 && !Number.isNaN(Date.parse(at0))) clock.set(Date.parse(at0));
+  // Correct a wrong device clock (e.g. a foyer PC) against the server; repeat every 10 minutes.
+  syncServerTime();
+  setInterval(() => syncServerTime(), 600_000);
   try {
     await globe.init();
   } catch (e) {
@@ -61,9 +71,7 @@ async function boot() {
     return bootNo3D();
   }
 
-  const q = new URLSearchParams(location.search);
-  const at = q.get('at');
-  if (at && !Number.isNaN(Date.parse(at))) clock.set(Date.parse(at));
+  const q = q0;
   const ll = q.get('ll')?.split(',').map(Number);
   if (ll && ll.length >= 2 && ll.every(Number.isFinite)) globe.lookAt(ll[0]!, ll[1]!, ll[2] ?? 4.2);
   else globe.lookAt(20, guessHomeLon() + 20, innerWidth < innerHeight ? 6.2 : 4.4);
@@ -71,14 +79,15 @@ async function boot() {
   if (q.has('screen')) import('./ui/screen.ts').then((m) => m.startScreen(app, q));
 
   const [grid, masjids, cities, tzCities, landmarks] = await Promise.all([
-    fetch('/data/profile-grid.bin').then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
+    fetch(dataUrl('profile-grid.bin')).then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
     loadMasjids(),
-    fetch('/data/cities.json').then((r) => r.json()),
-    fetch('/data/tz-cities.json').then((r) => r.json()),
-    fetch('/data/landmarks.json').then((r) => r.json()),
+    fetch(dataUrl('cities.json')).then((r) => r.json()),
+    fetch(dataUrl('tz-cities.json')).then((r) => r.json()),
+    fetch(dataUrl('landmarks.json')).then((r) => r.json()),
   ]);
   app.cities = cities.map((c: any[]) => ({ name: c[0], cc: c[1], country: c[2], lat: c[3], lon: c[4], pop: c[5], n: c[6], tz: c[7] }));
   app.masjids = masjids;
+  if (masjids.n !== man.total) throw new Error(`Data mismatch: ${masjids.n} points vs manifest ${man.total}. Please reload.`);
 
   // Home: the largest city in the browser's time zone (no location request).
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -86,7 +95,9 @@ async function boot() {
   const t = saved ?? (tzCities[tz] ? { name: tzCities[tz][0], cc: tzCities[tz][1], country: tzCities[tz][2], lat: tzCities[tz][3], lon: tzCities[tz][4], tz } : null);
   app.home = t;
 
-  const maxPts = globe.tier === 'high' ? 400_000 : globe.tier === 'medium' ? 200_000 : 90_000;
+  // Every tier draws every mapped place: thinning would make real masjids look unmapped (Codex review #16).
+  const maxPts = masjids.n;
+  globe.setDensity(masjids.lat, masjids.lon);
   app.layer = new MasjidLayer(globe.scene, masjids, maxPts);
   app.qibla = new QiblaLines(globe.scene);
   app.landmarks = new Landmarks(landmarks, globe.camera, globe.renderer.domElement);
@@ -100,7 +111,7 @@ async function boot() {
   globe.addFrameHook(() => frame(grid));
   setInterval(tick, 1000);
   tick();
-  ui.setStatus(`${globe.backend === 'webgpu' ? 'WebGPU' : 'WebGL 2'} · ${globe.tier} · ${masjids.n.toLocaleString()} mapped places · OSM data ${new Date((await fetch('/data/manifest.json').then((r) => r.json())).data).toISOString().slice(0, 10)}`);
+  ui.setStatus(`${globe.backend === 'webgpu' ? 'WebGPU' : 'WebGL 2'} · ${globe.tier} · ${masjids.n.toLocaleString()} mapped places · OSM data ${new Date(man.data).toISOString().slice(0, 10)}`);
   (window as any).__ready = true;
 }
 
@@ -111,11 +122,16 @@ function frame(grid: Uint8Array) {
   const s = subsolar(now);
   globe.setSun(s.lat, s.lon);
 
-  if (day !== app.fieldDay) {
-    app.fieldDay = day;
-    ask<{ tex: Uint16Array[] }>({ kind: 'field', dayMs: day, grid }).then((r) => { if (app.fieldDay === day) globe.setField(r.tex); });
+  // One job in flight per kind; exact schedules take priority over the decorative field (Codex review #8).
+  if (day !== app.fieldDay && !app.fieldBusy && !app.schedBusy) {
+    app.fieldBusy = true;
+    ask<{ tex: Uint16Array[] }>({ kind: 'field', dayMs: day, grid }).then((r) => {
+      app.fieldBusy = false;
+      globe.setField(r.tex);
+      app.fieldDay = day; // the texture's own reference day travels with it
+    });
   }
-  globe.uNow.value = (now - day) / 60000;
+  globe.uNow.value = app.fieldDay > 0 ? (now - app.fieldDay) / 60000 : -1e6;
   if (globe.cloudTime) {
     const off = Math.abs(now - globe.cloudTime) / 3_600_000; // hours from observation
     globe.uClouds.value = Math.max(0, Math.min(1, 1 - (off - 3) / 3));
@@ -146,13 +162,17 @@ function tick() {
   ui.updateClock(clock.now());
   if (!live || !masjids) return;
   const nowMin = nowMinRel(live.dayMs);
+  // Schedules cover D-1..D+1 of their reference day; outside that window the numbers would be wrong.
+  const stale = nowMin < -1440 + 30 || nowMin > 2880 - 30;
+  document.getElementById('counter')!.classList.toggle('stale', stale);
+  if (stale) return;
   // Ramadan presentation (Umm al-Qura at the view centre; local announcements may differ by a day).
   const cp = app.globe.camera.position, c = app.globe.renderer ? fromXYZ(cp.x, cp.y, cp.z) : { lon: app.home?.lon ?? 0 };
   const ram = isRamadan(clock.now(), c.lon);
   if (ram !== ramadanView) { setRamadanView(ram); document.body.classList.toggle('ramadan', ram); ui.setRamadan(ram); }
   const by = live.enteringByPrayer(nowMin);
   ui.drawPulse(live, nowMin);
-  ui.setCounter(by);
+  ui.setCounter(by, live.enteringDistinct(nowMin));
   const recent = live.recentCities(nowMin, 4);
   ui.setTicker(recent.map((e) => ({ ...e, c: app.cities[e.city]! })));
   ui.setNext(nextPrayerForHome());
@@ -190,7 +210,7 @@ async function bootNo3D() {
   note.textContent = 'This device can’t draw the 3D globe, but the live count below is the same everywhere.';
   document.body.appendChild(note);
   const [masjids, cities, tzCities] = await Promise.all([
-    loadMasjids(), fetch('/data/cities.json').then((r) => r.json()), fetch('/data/tz-cities.json').then((r) => r.json()),
+    loadMasjids(), fetch(dataUrl('cities.json')).then((r) => r.json()), fetch(dataUrl('tz-cities.json')).then((r) => r.json()),
   ]);
   app.masjids = masjids;
   app.cities = cities.map((c: any[]) => ({ name: c[0], cc: c[1], country: c[2], lat: c[3], lon: c[4], pop: c[5], n: c[6], tz: c[7] }));
@@ -208,7 +228,7 @@ async function bootNo3D() {
   setInterval(async () => {
     await refresh();
     const live = app.live!, nowMin = (clock.now() - live.dayMs) / 60000;
-    ui.setCounter(live.enteringByPrayer(nowMin));
+    ui.setCounter(live.enteringByPrayer(nowMin), live.enteringDistinct(nowMin));
     ui.setTicker(live.recentCities(nowMin, 4).map((e) => ({ ...e, c: app.cities[e.city]! })));
     ui.setNext(nextPrayerForHome());
     ui.updateClock(clock.now());
@@ -220,15 +240,9 @@ async function bootNo3D() {
 export function nextPrayerForHome() {
   const h = app.home;
   if (!h) return null;
-  const now = clock.now();
   const prof = PROFILE_LIST[profileIndexForCountry(h.cc)]!;
-  for (let d = -1; d <= 1; d++) {
-    const day = Math.floor(now / DAY) * DAY + d * DAY;
-    const t = computeDay(h.lat, h.lon, day, prof);
-    const evs: [string, number][] = [['Fajr', t.fajr], ['Dhuhr', t.dhuhr], ['Asr', t.asr], ['Maghrib', t.maghrib], ['Isha', t.isha]];
-    for (const [name, ms] of evs) if (ms > now) return { name, ms, place: h.name, profile: prof.label };
-  }
-  return null;
+  const e = nextPrayer(h.lat, h.lon, prof, clock.now());
+  return e ? { name: e.name, ms: e.ms, place: h.name, profile: prof.label } : null;
 }
 
 /** Nearest drawn masjid to a screen point (within ~14 px). */

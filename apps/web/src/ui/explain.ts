@@ -2,6 +2,7 @@
 // "What am I looking at?" and "How we count". Plain, honest, and marked for scholarly review where it touches worship.
 import { PRAYER_COLORS, PRAYER_NAMES } from '../globe/globe.ts';
 import { ENTER_WINDOW } from '../live.ts';
+import { clock } from '../clock.ts';
 
 export function explainHTML(A: any) {
   const m = A.masjids;
@@ -23,10 +24,11 @@ export function explainHTML(A: any) {
   <h4>Gaps on the map</h4>
   <p>Some places look empty because they’re thinly mapped in OpenStreetMap, not because there are no Muslims there. Turn on <em>Coverage</em> to see this. You can add a missing masjid on openstreetmap.org; it will appear here after our next data refresh.</p>
   <h4 id="credits">Credits and data</h4>
-  <p>Masjid locations © OpenStreetMap contributors, available under the Open Database License (ODbL); extracted via QLever (University of Freiburg). The derived masjid database is published under the ODbL.</p>
-  <p>Earth imagery: NASA Visible Earth, Blue Marble Next Generation (a 2004 composite, used as a seasonal backdrop) and Black Marble 2016 night lights. Clouds: © EUMETSAT geostationary infrared mosaic, refreshed every 3 hours; they fade out when you look far from the time they were observed. Country borders: Natural Earth (public domain). Cities: GeoNames (CC BY 4.0).</p>
+  <p>Masjid locations © OpenStreetMap contributors, available under the Open Database License (ODbL); extracted via QLever (University of Freiburg). The derived masjid database is published under the ODbL: <a href="/data/odbl/masjids.csv" download>download the CSV</a> (<a href="/data/odbl/README.txt" target="_blank">about</a>).</p>
+  <p>Earth imagery: NASA Visible Earth, Blue Marble Next Generation (a 2004 composite, used as a seasonal backdrop) and Black Marble 2016 night lights. Clouds: © EUMETSAT ${new Date().getFullYear()}, geostationary infrared mosaic, refreshed every 3 hours; they fade out when you look far from the time they were observed. Country borders: Natural Earth (public domain). Cities: GeoNames (CC BY 4.0).</p>
   <p>Prayer-time calculation: our own engine, checked against adhan-js (MIT) and a brute-force solar model.</p>
   <p>Development voice: “Beautiful adhan” by Adam-synagda, Wikimedia Commons, CC0. It will be replaced by credited recordings from named muezzins.</p>
+  <p>Landmark photos: Wikimedia Commons, credited on each card. Landmark selection: Wikidata (CC0).</p>
   <p>From <a href="https://inheritingislam.com" target="_blank" rel="noopener">Inheriting Islam</a>.</p>`;
 }
 
@@ -34,7 +36,7 @@ export function countHTML(A: any) {
   const live = A.live;
   let by = '';
   if (live) {
-    const nowMin = (Date.now() - live.dayMs) / 60000;
+    const nowMin = (clock.now() - live.dayMs) / 60000;
     by = live.enteringByPrayer(nowMin).map((n: number, p: number) => `<span class="sw" style="background:${PRAYER_COLORS[p]}"></span><span>${PRAYER_NAMES[p]}: ${n.toLocaleString()}</span>`).join('');
   }
   return `

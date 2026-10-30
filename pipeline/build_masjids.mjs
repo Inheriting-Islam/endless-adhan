@@ -1,7 +1,7 @@
 // Builds the masjid dataset from the QLever OSM extract (05-DATA).
 //   in:  pipeline/raw/qlever-{a,b}.tsv, ne_10m_admin_0_countries.geojson, cities15000.txt, countryInfo.txt
 //   out: apps/web/public/data/masjids.bin, cities.json, tz-cities.json, meta/{k}.json
-//        pipeline/out/stats.json, pipeline/out/review-merges.tsv, pipeline/out/masjids-odbl.csv
+//        pipeline/out/stats.json, pipeline/out/review-merges.tsv, apps/web/public/data/odbl/masjids.csv (ODbL)
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCountries, countryIndexAt } from './geo.mjs';
@@ -228,9 +228,20 @@ for (let k = 0; k * SHARD < n; k++) {
 }
 
 // ODbL derived database (published alongside the site), and the merge review list.
-const csv = ['osm_ref,lat,lon,class,country,name,name_ar,name_en'];
-for (const r of recs) csv.push([`${r.type}${r.id}`, r.lat.toFixed(6), r.lon.toFixed(6), ['active', 'uncertain', 'musalla'][r.cls], r.cc || '', JSON.stringify(r.name), JSON.stringify(r.nameAr), JSON.stringify(r.nameEn)].join(','));
-fs.writeFileSync(path.join(POUT, 'masjids-odbl.csv'), csv.join('\n'));
+// RFC 4180 quoting (double embedded quotes), validated below (Codex review #17).
+const q = (v) => (/[",\n\r]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+const csv = ['stable_id,osm_ref,lat,lon,class,country,name,name_ar,name_en'];
+for (const r of recs) csv.push([r.sid, `${r.type}${r.id}`, r.lat.toFixed(6), r.lon.toFixed(6), ['active', 'uncertain', 'musalla'][r.cls], r.cc || '', r.name, r.nameAr, r.nameEn].map(q).join(','));
+fs.mkdirSync(path.join(OUT, 'odbl'), { recursive: true });
+const odbl = path.join(OUT, 'odbl', 'masjids.csv');
+fs.writeFileSync(odbl, csv.join('\n'));
+fs.writeFileSync(path.join(OUT, 'odbl', 'README.txt'), [
+  'The Endless Adhān: masjid database derived from OpenStreetMap.',
+  '© OpenStreetMap contributors. This database is made available under the Open Database License (ODbL) 1.0:',
+  'https://opendatacommons.org/licenses/odbl/1-0/ . Source: OpenStreetMap, extracted via QLever (University of Freiburg).',
+  `Extract: ${stats.fetchedAt}. Records: ${recs.length}. Build script: pipeline/build_masjids.mjs (dedupe, classification, country).`,
+  'Columns: stable_id (persistent across builds), osm_ref (n/w/r + OSM id), lat, lon, class (active | uncertain | musalla), country, name, name_ar, name_en.',
+].join('\n'));
 fs.writeFileSync(path.join(POUT, 'review-merges.tsv'), review.join('\n'));
 
 const byClass = [0, 0, 0];
@@ -242,5 +253,7 @@ Object.assign(stats, {
   topCountries: Object.entries(byCountry).sort((a, b) => b[1] - a[1]).slice(0, 30),
 });
 fs.writeFileSync(path.join(POUT, 'stats.json'), JSON.stringify(stats, null, 2));
-fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ version: 1, data: stats.fetchedAt, total: n, active: byClass[0], uncertain: byClass[1], musalla: byClass[2], cities: usedList.length }));
+// Build id pins every dependent data file to this exact build (Codex review #4).
+const build = (await import('node:crypto')).createHash('sha256').update(Buffer.from(buf)).digest('hex').slice(0, 12);
+fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ version: 1, build, data: stats.fetchedAt, total: n, active: byClass[0], uncertain: byClass[1], musalla: byClass[2], cities: usedList.length }));
 console.log(JSON.stringify({ ...stats, topCountries: stats.topCountries.slice(0, 12) }, null, 1));

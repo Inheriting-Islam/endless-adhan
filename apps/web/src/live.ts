@@ -24,6 +24,16 @@ export class LiveIndex {
     return this.evMin.map((a) => upper(a, f) - upper(a, f - ENTER_WINDOW));
   }
 
+  /** Distinct masjids entering any prayer now (a masjid can enter two at once under high-latitude rules). */
+  enteringDistinct(nowMin: number): number {
+    const f = Math.floor(nowMin), seen = new Set<number>();
+    this.evMin.forEach((a, p) => {
+      const hi = upper(a, f), idx = this.evIdx[p]!;
+      for (let k = upper(a, f - ENTER_WINDOW); k < hi; k++) seen.add(idx[k]!);
+    });
+    return seen.size;
+  }
+
   /** Masjids whose prayer began within the last hour. */
   thisHour(nowMin: number, prayer: number) {
     const a = this.evMin[prayer]!, f = Math.floor(nowMin);

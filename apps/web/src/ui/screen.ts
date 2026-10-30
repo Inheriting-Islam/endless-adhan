@@ -1,19 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Wall-screen mode for a masjid foyer: ?screen&m=<index> or ?screen&lat=..&lon=..&name=..
 // Silent by default, calm animation, readable across a room. Reloads only on a detected fault (07).
+import { dataUrl } from '../data.ts';
 import { clock } from '../clock.ts';
-import { computeDay } from '@schedule/engine.ts';
+import { localDayTimetable, nextPrayer, calcNote } from '../schedule.ts';
 import { PROFILE_LIST, profileIndexForCountry } from '@schedule/profiles.ts';
 import { distanceKm } from '../geo.ts';
 
-const DAY = 86_400_000;
-const NAMES = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
 export async function startScreen(A: any, q: URLSearchParams) {
   document.body.classList.add('screen-mode');
   const panel = document.createElement('section');
   panel.className = 'screen-panel';
-  panel.innerHTML = `<div class="sc-count" id="scCount">—</div><div class="sc-rule"></div><ol class="sc-times" id="scTimes"></ol><div class="sc-name" id="scName"></div>`;
+  panel.innerHTML = `<div class="sc-count" id="scCount">—</div><div class="sc-rule"></div><ol class="sc-times" id="scTimes"></ol><div class="sc-name" id="scName"></div><div class="sc-note" id="scNote"></div>`;
   document.body.appendChild(panel);
 
   for (let k = 0; k < 200 && !A.masjids; k++) await new Promise((r) => setTimeout(r, 100));
@@ -25,7 +24,7 @@ export async function startScreen(A: any, q: URLSearchParams) {
   if (i >= 0 && A.masjids && i < A.masjids.n) {
     lat = A.masjids.lat[i]; lon = A.masjids.lon[i]; profile = A.masjids.profile[i];
     if (!name) {
-      const rows = await fetch(`/data/meta/${Math.floor(i / 4096)}.json`).then((r) => r.json()).catch(() => []);
+      const rows = await fetch(dataUrl(`meta/${Math.floor(i / 4096)}.json`)).then((r) => r.json()).catch(() => []);
       name = rows[i % 4096]?.[0] || rows[i % 4096]?.[2] || '';
     }
   }
@@ -33,7 +32,7 @@ export async function startScreen(A: any, q: URLSearchParams) {
   let city: any = null, bd = Infinity;
   for (const c of A.cities) { if (Math.abs(c.lat - lat) > 5) continue; const d = distanceKm(lat, lon, c.lat, c.lon); if (d < bd) { bd = d; city = c; } }
   if (!name && city) name = `Masjid · ${city.name}`;
-  const tz = q.get('tz') ?? city?.tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const tz = q.get('tz') ?? (i >= 0 ? await (await import('../tz.ts')).tzOf(i) : null) ?? city?.tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const prof = PROFILE_LIST[profile >= 0 ? profile : profileIndexForCountry(city?.cc)]!;
   document.getElementById('scName')!.textContent = name || (city ? city.name : '');
   A.globe.lookAt(lat, lon, 3.4);
@@ -59,21 +58,18 @@ export async function startScreen(A: any, q: URLSearchParams) {
   const fmt = (ms: number) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz }).format(ms);
   const tick = () => {
     const now = clock.now();
-    const day = Math.floor(now / DAY) * DAY;
-    const evs: [string, number][] = [];
-    for (const d of [0, 1]) {
-      const t = computeDay(lat, lon, day + d * DAY, prof);
-      [t.fajr, t.sunrise, t.dhuhr, t.asr, t.maghrib, t.isha].forEach((ms, k) => evs.push([NAMES[k]!, ms]));
-    }
-    const today = evs.slice(0, 6);
-    const next = evs.find(([n, ms]) => n !== 'Sunrise' && ms > now);
+    const { times: t } = localDayTimetable(lat, lon, prof, now, tz);
+    const next = nextPrayer(lat, lon, prof, now);
     if (next) {
-      const s = Math.max(0, Math.floor((next[1] - now) / 1000));
-      const h = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
-      document.getElementById('scCount')!.textContent = `${next[0]} in ${h ? `${h}:${String(mm).padStart(2, '0')}` : mm}:${String(ss).padStart(2, '0')}`;
+      const sec = Math.max(0, Math.floor((next.ms - now) / 1000));
+      const h = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
+      document.getElementById('scCount')!.textContent = `${next.name} in ${h ? `${h}:${String(mm).padStart(2, '0')}` : mm}:${String(ss).padStart(2, '0')}`;
     }
-    document.getElementById('scTimes')!.innerHTML = today.filter(([n]) => n !== 'Sunrise')
-      .map(([n, ms]) => `<li class="${next && n === next[0] && ms === next[1] ? 'next' : ''}"><span>${n}</span><span>${fmt(ms)}</span></li>`).join('');
+    const rows: [string, number][] = [['Fajr', t.fajr], ['Dhuhr', t.dhuhr], ['Asr', t.asr], ['Maghrib', t.maghrib], ['Isha', t.isha]];
+    document.getElementById('scTimes')!.innerHTML = rows
+      .map(([n, ms]) => `<li class="${next && next.ms === ms ? 'next' : ''}"><span>${n}</span><span>${Number.isFinite(ms) ? fmt(ms) : '—'}</span></li>`).join('');
+    const note = calcNote(t.flags);
+    document.getElementById('scNote')!.textContent = `Calculated · ${prof.label}${note ? ` · ${note}` : ''} · Follow your masjid’s own timetable for iqāmah. Masjid data © OpenStreetMap contributors.`;
   };
   tick();
   setInterval(tick, 1000);

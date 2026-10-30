@@ -3,7 +3,9 @@
 // Five luminous rivers fall diagonally because the sun moves west. Accumulated additively, log tone-mapped.
 import { PRAYER_COLORS, PRAYER_NAMES } from '../globe/globe.ts';
 
-const W = 2400, H = 1500, PAD = { l: 90, r: 40, t: 150, b: 90 };
+// Smaller canvas on phones (memory: the accumulation planes scale with area).
+const SMALL = Math.min(screen.width, screen.height) < 700;
+const W = SMALL ? 1600 : 2400, H = SMALL ? 1000 : 1500, PAD = { l: 90, r: 40, t: 150, b: 90 };
 
 export function renderDayArt(A: any): HTMLCanvasElement {
   const { live, masjids } = A;
@@ -92,7 +94,7 @@ export function renderDayArt(A: any): HTMLCanvasElement {
   g.textAlign = 'left';
   g.fillStyle = 'rgba(243,239,230,0.5)';
   g.font = '400 18px Inter, sans-serif';
-  g.fillText(`${total.toLocaleString()} calculated prayer-time entries at ${masjids.n.toLocaleString()} mapped masjids (OpenStreetMap). Each point is one masjid entering one prayer time.`, PAD.l, H - 22);
+  g.fillText(`${total.toLocaleString()} calculated prayer-time entries at ${masjids.n.toLocaleString()} mapped masjids (© OpenStreetMap contributors, ODbL). Each point is one masjid entering one prayer time.`, PAD.l, H - 22);
   return cv;
 }
 

@@ -57,6 +57,10 @@ export async function syncServerTime(url = '/api/now') {
     if (!r.ok) return;
     const { now } = await r.json();
     const t1 = Date.now();
+    // Reject slow round-trips and nonsense; a live view must not jump on a bad sample.
+    if (t1 - t0 > 2000 || typeof now !== 'number' || !Number.isFinite(now)) return;
+    const live = clock.live, shown = clock.now();
     clock.skew = now - (t0 + t1) / 2;
+    if (!live) clock.set(shown);
   } catch { /* offline or no server: use the device clock */ }
 }

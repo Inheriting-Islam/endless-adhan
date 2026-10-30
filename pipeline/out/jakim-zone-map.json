@@ -1,0 +1,3610 @@
+{
+ "note": "District→zone by name match within state (OSM admin_level 6, ODbL; states: Natural Earth admin-1). Districts with zones.length !== 1 use the nearest reference point among the candidate zones (or all zones of the state). special: small zones taken within r km of the point.",
+ "districts": [
+  {
+   "osm": "https://www.openstreetmap.org/relation/10411526",
+   "name": "Hulu Perak",
+   "state": "MY-08",
+   "lat": 5.435398254018,
+   "lon": 101.2980211911,
+   "zones": [
+    "PRK03",
+    "PRK04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10714136",
+   "name": "Sabak Bernam",
+   "state": "MY-10",
+   "lat": 3.680508689657,
+   "lon": 101.088899077,
+   "zones": [
+    "SGR02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10714137",
+   "name": "Kuala Selangor",
+   "state": "MY-10",
+   "lat": 3.39517160635,
+   "lon": 101.3241167379,
+   "zones": [
+    "SGR02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10714199",
+   "name": "Hulu Selangor",
+   "state": "MY-10",
+   "lat": 3.55894829478,
+   "lon": 101.5813010201,
+   "zones": [
+    "SGR01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10743315",
+   "name": "Sepang",
+   "state": "MY-10",
+   "lat": 2.792494662844,
+   "lon": 101.6852510364,
+   "zones": [
+    "SGR01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10743362",
+   "name": "Kuala Langat",
+   "state": "MY-10",
+   "lat": 2.828650505122,
+   "lon": 101.5015401705,
+   "zones": [
+    "SGR03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744325",
+   "name": "Cameron Highlands",
+   "state": "MY-06",
+   "lat": 4.473810563305,
+   "lon": 101.4777781456,
+   "zones": [
+    "PHG06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744331",
+   "name": "Lipis",
+   "state": "MY-06",
+   "lat": 4.348300783288,
+   "lon": 101.9133762661,
+   "zones": [
+    "PHG04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744335",
+   "name": "Jerantut",
+   "state": "MY-06",
+   "lat": 4.258211417364,
+   "lon": 102.5518392423,
+   "zones": [
+    "PHG03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744343",
+   "name": "Kuantan",
+   "state": "MY-06",
+   "lat": 3.859299043062,
+   "lon": 103.0906574829,
+   "zones": [
+    "PHG02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744349",
+   "name": "Raub",
+   "state": "MY-06",
+   "lat": 3.859554691109,
+   "lon": 101.8326223286,
+   "zones": [
+    "PHG04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744351",
+   "name": "Temerloh",
+   "state": "MY-06",
+   "lat": 3.594774560625,
+   "lon": 102.2650192327,
+   "zones": [
+    "PHG03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744362",
+   "name": "Bentong",
+   "state": "MY-06",
+   "lat": 3.383286570556,
+   "lon": 102.0133713652,
+   "zones": [
+    "PHG04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744366",
+   "name": "Bera",
+   "state": "MY-06",
+   "lat": 3.168832727865,
+   "lon": 102.5584549108,
+   "zones": [
+    "PHG03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744369",
+   "name": "Maran",
+   "state": "MY-06",
+   "lat": 3.615075530126,
+   "lon": 102.6687051008,
+   "zones": [
+    "PHG03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744374",
+   "name": "Rompin",
+   "state": "MY-06",
+   "lat": 2.871372562713,
+   "lon": 103.1418051972,
+   "zones": [
+    "PHG07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10744375",
+   "name": "Pekan",
+   "state": "MY-06",
+   "lat": 3.339218379314,
+   "lon": 103.1868227228,
+   "zones": [
+    "PHG02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10976196",
+   "name": "Port Dickson",
+   "state": "MY-05",
+   "lat": 2.540937655178,
+   "lon": 101.8867902103,
+   "zones": [
+    "NGS03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10976197",
+   "name": "Rembau",
+   "state": "MY-05",
+   "lat": 2.559814036414,
+   "lon": 102.0993556102,
+   "zones": [
+    "NGS02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10976198",
+   "name": "Seremban",
+   "state": "MY-05",
+   "lat": 2.754255917626,
+   "lon": 101.9184231776,
+   "zones": [
+    "NGS03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10976220",
+   "name": "Kuala Pilah",
+   "state": "MY-05",
+   "lat": 2.728330523454,
+   "lon": 102.2199825963,
+   "zones": [
+    "NGS02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10976221",
+   "name": "Tampin",
+   "state": "MY-05",
+   "lat": 2.553165846088,
+   "lon": 102.4602458276,
+   "zones": [
+    "NGS01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10976229",
+   "name": "Jelebu",
+   "state": "MY-05",
+   "lat": 3.041499883906,
+   "lon": 102.1145969276,
+   "zones": [
+    "NGS02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/10976230",
+   "name": "Jempol",
+   "state": "MY-05",
+   "lat": 2.856839516067,
+   "lon": 102.472358013,
+   "zones": [
+    "NGS01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/11292731",
+   "name": "Sandakan District",
+   "state": "MY-12",
+   "lat": 5.858510691541,
+   "lon": 118.0291632731,
+   "zones": [
+    "SBH01",
+    "SBH02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12220076",
+   "name": "Kerian",
+   "state": "MY-08",
+   "lat": 5.0070598675,
+   "lon": 100.5623455723,
+   "zones": [
+    "PRK06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12306078",
+   "name": "Tangkak",
+   "state": "MY-01",
+   "lat": 2.274883643049,
+   "lon": 102.6386824647,
+   "zones": [
+    "JHR04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12306079",
+   "name": "Segamat",
+   "state": "MY-01",
+   "lat": 2.484322425429,
+   "lon": 102.9637661976,
+   "zones": [
+    "JHR04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12306080",
+   "name": "Muar",
+   "state": "MY-01",
+   "lat": 2.124267213162,
+   "lon": 102.7845587607,
+   "zones": [
+    "JHR04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12306081",
+   "name": "Batu Pahat",
+   "state": "MY-01",
+   "lat": 1.930319361324,
+   "lon": 103.0326255439,
+   "zones": [
+    "JHR04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12306916",
+   "name": "Kluang",
+   "state": "MY-01",
+   "lat": 2.064724352271,
+   "lon": 103.3895259755,
+   "zones": [
+    "JHR03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12306917",
+   "name": "Mersing",
+   "state": "MY-01",
+   "lat": 2.326132778382,
+   "lon": 103.7190098723,
+   "zones": [
+    "JHR02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12306918",
+   "name": "Pontian",
+   "state": "MY-01",
+   "lat": 1.546510673637,
+   "lon": 103.3986592324,
+   "zones": [
+    "JHR03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12306919",
+   "name": "Kulai",
+   "state": "MY-01",
+   "lat": 1.681080788077,
+   "lon": 103.5552422363,
+   "zones": [
+    "JHR02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12306920",
+   "name": "Johor Bahru",
+   "state": "MY-01",
+   "lat": 1.517863507865,
+   "lon": 103.7777992001,
+   "zones": [
+    "JHR02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12306921",
+   "name": "Kota Tinggi",
+   "state": "MY-01",
+   "lat": 1.763889632899,
+   "lon": 103.9514078609,
+   "zones": [
+    "JHR02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12391134",
+   "name": "Petaling",
+   "state": "MY-10",
+   "lat": 3.094808620489,
+   "lon": 101.5736634299,
+   "zones": [
+    "SGR01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12391135",
+   "name": "Klang",
+   "state": "MY-10",
+   "lat": 3.033494495818,
+   "lon": 101.3867184905,
+   "zones": [
+    "SGR03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12406442",
+   "name": "Manjung",
+   "state": "MY-08",
+   "lat": 4.324528700043,
+   "lon": 100.7085222758,
+   "zones": [
+    "PRK05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12424581",
+   "name": "Bagan Datuk",
+   "state": "MY-08",
+   "lat": 3.873275698976,
+   "lon": 100.9723302731,
+   "zones": [
+    "PRK05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12424582",
+   "name": "Hilir Perak",
+   "state": "MY-08",
+   "lat": 4.00400170498,
+   "lon": 101.0948747034,
+   "zones": [
+    "PRK05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12438351",
+   "name": "Hulu Langat",
+   "state": "MY-10",
+   "lat": 3.063363240159,
+   "lon": 101.8499819207,
+   "zones": [
+    "SGR01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12438352",
+   "name": "Gombak",
+   "state": "MY-10",
+   "lat": 3.281441920699,
+   "lon": 101.6498304546,
+   "zones": [
+    "SGR01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12456501",
+   "name": "Larut, Matang dan Selama",
+   "state": "MY-08",
+   "lat": 4.957844684793,
+   "lon": 100.7599727444,
+   "zones": [
+    "PRK06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12489669",
+   "name": "Perak Tengah",
+   "state": "MY-08",
+   "lat": 4.259973963965,
+   "lon": 100.9108034157,
+   "zones": [
+    "PRK05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12499932",
+   "name": "Batang Padang",
+   "state": "MY-08",
+   "lat": 4.133885497352,
+   "lon": 101.3224195701,
+   "zones": [
+    "PRK01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12499933",
+   "name": "Muallim",
+   "state": "MY-08",
+   "lat": 3.854580366849,
+   "lon": 101.4625301226,
+   "zones": [
+    "PRK01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12508550",
+   "name": "Kuala Kangsar",
+   "state": "MY-08",
+   "lat": 4.833677015112,
+   "lon": 101.0947975899,
+   "zones": [
+    "PRK02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12513725",
+   "name": "Kampar",
+   "state": "MY-08",
+   "lat": 4.40875341595,
+   "lon": 101.2020591285,
+   "zones": [
+    "PRK02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12513726",
+   "name": "Kinta",
+   "state": "MY-08",
+   "lat": 4.571071988504,
+   "lon": 101.1346635978,
+   "zones": [
+    "PRK02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12570056",
+   "name": "Kuala Terengganu",
+   "state": "MY-11",
+   "lat": 5.281892582105,
+   "lon": 103.0807108461,
+   "zones": [
+    "TRG01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12573879",
+   "name": "Kuala Nerus",
+   "state": "MY-11",
+   "lat": 5.404309775126,
+   "lon": 103.0021492792,
+   "zones": [
+    "TRG01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12573897",
+   "name": "Setiu",
+   "state": "MY-11",
+   "lat": 5.448704357677,
+   "lon": 102.7887497123,
+   "zones": [
+    "TRG02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12583173",
+   "name": "Dungun",
+   "state": "MY-11",
+   "lat": 4.675504467148,
+   "lon": 103.1414337113,
+   "zones": [
+    "TRG04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/12583174",
+   "name": "Marang",
+   "state": "MY-11",
+   "lat": 5.071577890843,
+   "lon": 103.2093858004,
+   "zones": [
+    "TRG01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971396",
+   "name": "Pakan",
+   "state": "MY-13",
+   "lat": 1.789914101167,
+   "lon": 111.6921350096,
+   "zones": [
+    "SWK05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971397",
+   "name": "Saratok",
+   "state": "MY-13",
+   "lat": 1.753301948079,
+   "lon": 111.4286425071,
+   "zones": [
+    "SWK06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971398",
+   "name": "Kabong",
+   "state": "MY-13",
+   "lat": 1.88241795812,
+   "lon": 111.2466247857,
+   "zones": [
+    "SWK06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971399",
+   "name": "Pusa",
+   "state": "MY-13",
+   "lat": 1.555046636197,
+   "lon": 111.181987907,
+   "zones": [
+    "SWK06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971400",
+   "name": "Betong",
+   "state": "MY-13",
+   "lat": 1.510008323481,
+   "lon": 111.5476333457,
+   "zones": [
+    "SWK06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971401",
+   "name": "Lubok Antu",
+   "state": "MY-13",
+   "lat": 1.291363529201,
+   "lon": 111.8676832429,
+   "zones": [
+    "SWK06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971402",
+   "name": "Sri Aman",
+   "state": "MY-13",
+   "lat": 1.182555697097,
+   "lon": 111.4340682807,
+   "zones": [
+    "SWK06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971403",
+   "name": "Tebedu",
+   "state": "MY-13",
+   "lat": 1.017834535817,
+   "lon": 110.4381788247,
+   "zones": [
+    "SWK07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971404",
+   "name": "Serian",
+   "state": "MY-13",
+   "lat": 1.109173811142,
+   "lon": 110.6769782404,
+   "zones": [
+    "SWK07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971405",
+   "name": "Simunjan",
+   "state": "MY-13",
+   "lat": 1.363451919857,
+   "lon": 110.8131586861,
+   "zones": [
+    "SWK07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971406",
+   "name": "Samarahan",
+   "state": "MY-13",
+   "lat": 1.449203986162,
+   "lon": 110.4928385564,
+   "zones": [
+    "SWK07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971407",
+   "name": "Asajaya",
+   "state": "MY-13",
+   "lat": 1.530681784759,
+   "lon": 110.6317441264,
+   "zones": [
+    "SWK07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971408",
+   "name": "Kuching",
+   "state": "MY-13",
+   "lat": 1.459666780624,
+   "lon": 110.3279169,
+   "zones": [
+    "SWK08"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971409",
+   "name": "Bau",
+   "state": "MY-13",
+   "lat": 1.381013348122,
+   "lon": 110.118218111,
+   "zones": [
+    "SWK08"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15971410",
+   "name": "Lundu",
+   "state": "MY-13",
+   "lat": 1.661415669752,
+   "lon": 109.850139031,
+   "zones": [
+    "SWK08"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974636",
+   "name": "Sipitang",
+   "state": "MY-12",
+   "lat": 4.649539342755,
+   "lon": 115.7050130663,
+   "zones": [
+    "SBH09"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974637",
+   "name": "Lawas",
+   "state": "MY-13",
+   "lat": 4.524550078925,
+   "lon": 115.4597022528,
+   "zones": [
+    "SWK01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974638",
+   "name": "Limbang",
+   "state": "MY-13",
+   "lat": 4.293193122645,
+   "lon": 115.112518794,
+   "zones": [
+    "SWK01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974639",
+   "name": "Telang Usan",
+   "state": "MY-13",
+   "lat": 3.355915968638,
+   "lon": 114.8304925625,
+   "zones": [
+    "SWK02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974640",
+   "name": "Beluru",
+   "state": "MY-13",
+   "lat": 3.577737671861,
+   "lon": 114.2527829616,
+   "zones": [
+    "SWK02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974642",
+   "name": "Miri",
+   "state": "MY-13",
+   "lat": 3.662932341604,
+   "lon": 115.1223128802,
+   "zones": [
+    "SWK02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974643",
+   "name": "Subis",
+   "state": "MY-13",
+   "lat": 3.734968093908,
+   "lon": 113.7664897496,
+   "zones": [
+    "SWK02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974644",
+   "name": "Sebauh",
+   "state": "MY-13",
+   "lat": 3.099106692801,
+   "lon": 113.5584944985,
+   "zones": [
+    "SWK03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974645",
+   "name": "Belaga",
+   "state": "MY-13",
+   "lat": 2.559438359513,
+   "lon": 114.2689818277,
+   "zones": [
+    "SWK03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974646",
+   "name": "Bukit Mabong",
+   "state": "MY-13",
+   "lat": 1.758302926792,
+   "lon": 113.8072928542,
+   "zones": [
+    "SWK04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974647",
+   "name": "Kapit",
+   "state": "MY-13",
+   "lat": 2.180018101055,
+   "lon": 113.1140051904,
+   "zones": [
+    "SWK04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974648",
+   "name": "Bintulu",
+   "state": "MY-13",
+   "lat": 3.301123970469,
+   "lon": 113.2304633532,
+   "zones": [
+    "SWK03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974649",
+   "name": "Tatau",
+   "state": "MY-13",
+   "lat": 2.642441329213,
+   "lon": 113.0184290307,
+   "zones": [
+    "SWK03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974650",
+   "name": "Selangau",
+   "state": "MY-13",
+   "lat": 2.451417755756,
+   "lon": 112.4432215956,
+   "zones": [
+    "SWK04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974651",
+   "name": "Mukah",
+   "state": "MY-13",
+   "lat": 2.826100897813,
+   "lon": 112.3509747277,
+   "zones": [
+    "SWK04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974652",
+   "name": "Dalat",
+   "state": "MY-13",
+   "lat": 2.694470819733,
+   "lon": 111.9872011356,
+   "zones": [
+    "SWK04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974653",
+   "name": "Matu",
+   "state": "MY-13",
+   "lat": 2.646951631314,
+   "lon": 111.695444185,
+   "zones": [
+    "SWK05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974654",
+   "name": "Sibu",
+   "state": "MY-13",
+   "lat": 2.300064221304,
+   "lon": 111.8796425423,
+   "zones": [
+    "SWK04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974655",
+   "name": "Kanowit",
+   "state": "MY-13",
+   "lat": 1.9511747099,
+   "lon": 112.2190636883,
+   "zones": [
+    "SWK04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974656",
+   "name": "Song",
+   "state": "MY-13",
+   "lat": 1.761663231777,
+   "lon": 112.5338457269,
+   "zones": [
+    "SWK04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974657",
+   "name": "Meradong",
+   "state": "MY-13",
+   "lat": 2.165661744928,
+   "lon": 111.6410429512,
+   "zones": [
+    "SWK05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974658",
+   "name": "Julau",
+   "state": "MY-13",
+   "lat": 1.80379989725,
+   "lon": 111.9375158958,
+   "zones": [
+    "SWK05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974660",
+   "name": "Tanjung Manis",
+   "state": "MY-13",
+   "lat": 2.268225897353,
+   "lon": 111.3194578246,
+   "zones": [
+    "SWK05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974661",
+   "name": "Sarikei",
+   "state": "MY-13",
+   "lat": 2.061333872435,
+   "lon": 111.4454814153,
+   "zones": [
+    "SWK05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974718",
+   "name": "Kalabakan",
+   "state": "MY-12",
+   "lat": 4.492129380342,
+   "lon": 117.4443582235,
+   "zones": [
+    "SBH04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974719",
+   "name": "Tongod",
+   "state": "MY-12",
+   "lat": 5.111632659204,
+   "lon": 117.0206489945,
+   "zones": [
+    "SBH02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974720",
+   "name": "Papar",
+   "state": "MY-12",
+   "lat": 5.625655050972,
+   "lon": 116.0128988102,
+   "zones": [
+    "SBH07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974721",
+   "name": "Beaufort",
+   "state": "MY-12",
+   "lat": 5.316847465296,
+   "lon": 115.6946345937,
+   "zones": [
+    "SBH09"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974722",
+   "name": "Kuala Penyu",
+   "state": "MY-12",
+   "lat": 5.427770386848,
+   "lon": 115.4926954354,
+   "zones": [
+    "SBH09"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974723",
+   "name": "Keningau",
+   "state": "MY-12",
+   "lat": 5.26604005626,
+   "lon": 116.2601512077,
+   "zones": [
+    "SBH08"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974724",
+   "name": "Nabawan",
+   "state": "MY-12",
+   "lat": 4.611490699101,
+   "lon": 116.4454244603,
+   "zones": [
+    "SBH08"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974725",
+   "name": "Tenom",
+   "state": "MY-12",
+   "lat": 4.894553269161,
+   "lon": 115.935265623,
+   "zones": [
+    "SBH09"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974766",
+   "name": "Telupid",
+   "state": "MY-12",
+   "lat": 5.763140558976,
+   "lon": 117.1411696981,
+   "zones": [
+    "SBH02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974767",
+   "name": "Semporna",
+   "state": "MY-12",
+   "lat": 4.491669549133,
+   "lon": 118.440920914,
+   "zones": [
+    "SBH03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974768",
+   "name": "Tawau",
+   "state": "MY-12",
+   "lat": 4.431207696377,
+   "lon": 118.0109229107,
+   "zones": [
+    "SBH03",
+    "SBH04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974769",
+   "name": "Kunak",
+   "state": "MY-12",
+   "lat": 4.704091953769,
+   "lon": 118.0584077333,
+   "zones": [
+    "SBH03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974770",
+   "name": "Lahad Datu",
+   "state": "MY-12",
+   "lat": 5.100826709625,
+   "lon": 118.393992985,
+   "zones": [
+    "SBH03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15974771",
+   "name": "Kinabatangan",
+   "state": "MY-12",
+   "lat": 5.415719054095,
+   "lon": 118.0468816106,
+   "zones": [
+    "SBH01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15975845",
+   "name": "Tuaran",
+   "state": "MY-12",
+   "lat": 6.070263717389,
+   "lon": 116.3216545957,
+   "zones": [
+    "SBH07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15975846",
+   "name": "Kota Belud",
+   "state": "MY-12",
+   "lat": 6.315153591628,
+   "lon": 116.5037135561,
+   "zones": [
+    "SBH07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15975847",
+   "name": "Kota Marudu",
+   "state": "MY-12",
+   "lat": 6.436173689027,
+   "lon": 116.7947335698,
+   "zones": [
+    "SBH05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15975848",
+   "name": "Ranau",
+   "state": "MY-12",
+   "lat": 5.917802095337,
+   "lon": 116.7727984644,
+   "zones": [
+    "SBH07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15975849",
+   "name": "Putatan",
+   "state": "MY-12",
+   "lat": 5.877456642573,
+   "lon": 116.0592889563,
+   "zones": [
+    "SBH07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15975850",
+   "name": "Penampang",
+   "state": "MY-12",
+   "lat": 5.845325119649,
+   "lon": 116.1987812595,
+   "zones": [
+    "SBH07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15975851",
+   "name": "Tambunan",
+   "state": "MY-12",
+   "lat": 5.675410363521,
+   "lon": 116.4005316574,
+   "zones": [
+    "SBH08"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15975929",
+   "name": "Kota Kinabalu",
+   "state": "MY-12",
+   "lat": 6.005313020204,
+   "lon": 116.1616648512,
+   "zones": [
+    "SBH07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15977077",
+   "name": "Pitas",
+   "state": "MY-12",
+   "lat": 6.727377434007,
+   "lon": 117.104274572,
+   "zones": [
+    "SBH05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/15977922",
+   "name": "Beluran",
+   "state": "MY-12",
+   "lat": 6.200862318464,
+   "lon": 117.3886588005,
+   "zones": [
+    "SBH02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/20664368",
+   "name": "Lingga",
+   "state": "MY-13",
+   "lat": 1.315259161699,
+   "lon": 111.2329163507,
+   "zones": [
+    "SWK06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/20664609",
+   "name": "Pantu",
+   "state": "MY-13",
+   "lat": 1.160348682814,
+   "lon": 111.124370034,
+   "zones": [
+    "SWK06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/20666602",
+   "name": "Gedong",
+   "state": "MY-13",
+   "lat": 1.290824740465,
+   "lon": 110.7353903826,
+   "zones": [
+    "SWK07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/20666666",
+   "name": "Sebuyau",
+   "state": "MY-13",
+   "lat": 1.423191252559,
+   "lon": 110.9385546399,
+   "zones": [
+    "SWK07"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/4443634",
+   "name": "باچوق / Bachok",
+   "state": "MY-03",
+   "lat": 6.002685796472,
+   "lon": 102.3766051627,
+   "zones": [
+    "KTN01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/4443635",
+   "name": "ڬوا موسڠ / Gua Musang",
+   "state": "MY-03",
+   "lat": 4.947072430465,
+   "lon": 101.9593912381,
+   "zones": [
+    "KTN02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/4443636",
+   "name": "جيلي / Jeli",
+   "state": "MY-03",
+   "lat": 5.574616971961,
+   "lon": 101.8290013464,
+   "zones": [
+    "KTN02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/4443637",
+   "name": "كوالا كراي / Kuala Krai",
+   "state": "MY-03",
+   "lat": 5.417828276211,
+   "lon": 102.1638349091,
+   "zones": [
+    "KTN01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/4443638",
+   "name": "ماچڠ / Machang",
+   "state": "MY-03",
+   "lat": 5.749685592716,
+   "lon": 102.2447541377,
+   "zones": [
+    "KTN01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/4443639",
+   "name": "ڤاسير ڤوتيه / Pasir Puteh",
+   "state": "MY-03",
+   "lat": 5.840818002672,
+   "lon": 102.3871408798,
+   "zones": [
+    "KTN01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/4463193",
+   "name": "Alor Gajah",
+   "state": "MY-04",
+   "lat": 2.385281857462,
+   "lon": 102.1935175752,
+   "zones": [
+    "MLK01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/4463194",
+   "name": "Melaka Tengah",
+   "state": "MY-04",
+   "lat": 2.240381550268,
+   "lon": 102.2516497618,
+   "zones": [
+    "MLK01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/4463195",
+   "name": "Jasin",
+   "state": "MY-04",
+   "lat": 2.30004293127,
+   "lon": 102.4334378191,
+   "zones": [
+    "MLK01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/4763405",
+   "name": "Langkawi",
+   "state": "MY-02",
+   "lat": 6.34712166744,
+   "lon": 99.79166377316,
+   "zones": [
+    "KDH06"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/5245238",
+   "name": "Kubang Pasu",
+   "state": "MY-02",
+   "lat": 6.355529219243,
+   "lon": 100.4002650458,
+   "zones": [
+    "KDH01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/5245240",
+   "name": "Padang Terap",
+   "state": "MY-02",
+   "lat": 6.26366506914,
+   "lon": 100.6940487406,
+   "zones": [
+    "KDH03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/5331713",
+   "name": "Yan",
+   "state": "MY-02",
+   "lat": 5.861816849431,
+   "lon": 100.4007287327,
+   "zones": [
+    "KDH02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/5341460",
+   "name": "Kuala Muda",
+   "state": "MY-02",
+   "lat": 5.69437911333,
+   "lon": 100.5118057137,
+   "zones": [
+    "KDH02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/6166148",
+   "name": "Baling",
+   "state": "MY-02",
+   "lat": 5.709419935671,
+   "lon": 100.8668410041,
+   "zones": [
+    "KDH04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/6166149",
+   "name": "Bandar Baharu",
+   "state": "MY-02",
+   "lat": 5.202442030611,
+   "lon": 100.6117910897,
+   "zones": [
+    "KDH05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/6166150",
+   "name": "Kulim",
+   "state": "MY-02",
+   "lat": 5.398902944661,
+   "lon": 100.6456033519,
+   "zones": [
+    "KDH05"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/6166151",
+   "name": "Sik",
+   "state": "MY-02",
+   "lat": 5.98986819013,
+   "lon": 100.8532693618,
+   "zones": [
+    "KDH03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/6311590",
+   "name": "Kota Bharu",
+   "state": "MY-03",
+   "lat": 6.047606259629,
+   "lon": 102.2619869954,
+   "zones": [
+    "KTN01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/6663537",
+   "name": "Kemaman",
+   "state": "MY-11",
+   "lat": 4.279795320965,
+   "lon": 103.2237621054,
+   "zones": [
+    "TRG04"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/6663543",
+   "name": "Besut",
+   "state": "MY-11",
+   "lat": 5.596630699557,
+   "lon": 102.5194173702,
+   "zones": [
+    "TRG02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/6663545",
+   "name": "Hulu Terengganu",
+   "state": "MY-11",
+   "lat": 5.04918295429,
+   "lon": 102.7746701266,
+   "zones": [
+    "TRG03"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/6900418",
+   "name": "Tanah Merah",
+   "state": "MY-03",
+   "lat": 5.75349181495,
+   "lon": 102.0330601204,
+   "zones": [
+    "KTN01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/6900420",
+   "name": "Pasir Mas",
+   "state": "MY-03",
+   "lat": 6.000614963472,
+   "lon": 102.0879773443,
+   "zones": [
+    "KTN01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/7132273",
+   "name": "Kota Setar",
+   "state": "MY-02",
+   "lat": 6.118441555759,
+   "lon": 100.3680366281,
+   "zones": [
+    "KDH01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/7374838",
+   "name": "Seberang Perai Selatan",
+   "state": "MY-07",
+   "lat": 5.208069640406,
+   "lon": 100.4772062232,
+   "zones": [
+    "PNG01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/9377820",
+   "name": "Pendang",
+   "state": "MY-02",
+   "lat": 5.983557958141,
+   "lon": 100.5467398097,
+   "zones": [
+    "KDH02"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/9377821",
+   "name": "Pokok Sena",
+   "state": "MY-02",
+   "lat": 6.156995628175,
+   "lon": 100.5273940419,
+   "zones": [
+    "KDH01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/9383944",
+   "name": "Barat Daya",
+   "state": "MY-07",
+   "lat": 5.356652788219,
+   "lon": 100.2300812306,
+   "zones": [
+    "PNG01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/9383945",
+   "name": "Timur Laut",
+   "state": "MY-07",
+   "lat": 5.40729607959,
+   "lon": 100.2854882928,
+   "zones": [
+    "PNG01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/9383946",
+   "name": "Seberang Perai Utara",
+   "state": "MY-07",
+   "lat": 5.499892305117,
+   "lon": 100.44202067,
+   "zones": [
+    "PNG01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/9383947",
+   "name": "Seberang Perai Tengah",
+   "state": "MY-07",
+   "lat": 5.363892070357,
+   "lon": 100.4591988776,
+   "zones": [
+    "PNG01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/relation/9404252",
+   "name": "Tumpat",
+   "state": "MY-03",
+   "lat": 6.170945461999,
+   "lon": 102.164773347,
+   "zones": [
+    "KTN01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/way/1219911880",
+   "name": "Wangsa Maju",
+   "state": "MY-14",
+   "lat": 3.204290525247,
+   "lon": 101.696150528,
+   "zones": [
+    "WLY01"
+   ]
+  },
+  {
+   "osm": "https://www.openstreetmap.org/way/1271351387",
+   "name": "Kampung Nauran",
+   "state": "MY-13",
+   "lat": 4.762056502292,
+   "lon": 115.0226352876,
+   "zones": []
+  },
+  {
+   "osm": "https://www.openstreetmap.org/way/966958350",
+   "name": "Bandar Tun Razak",
+   "state": "MY-14",
+   "lat": 3.060404595975,
+   "lon": 101.6995606215,
+   "zones": [
+    "WLY01"
+   ]
+  }
+ ],
+ "refs": {
+  "JHR01": [
+   [
+    2.58,
+    104.33,
+    "Pulau Pemanggil"
+   ],
+   [
+    2.45,
+    104.52,
+    "Pulau Aur"
+   ]
+  ],
+  "JHR02": [
+   [
+    1.4582,
+    103.7649,
+    "johor bahru"
+   ],
+   [
+    1.7337,
+    103.9007,
+    "kota tinggi"
+   ],
+   [
+    2.4299,
+    103.8355,
+    "mersing"
+   ],
+   [
+    1.6569,
+    103.6059,
+    "kulai"
+   ],
+   [
+    2.3261,
+    103.719,
+    "district Mersing"
+   ],
+   [
+    1.6811,
+    103.5552,
+    "district Kulai"
+   ],
+   [
+    1.5179,
+    103.7778,
+    "district Johor Bahru"
+   ],
+   [
+    1.7639,
+    103.9514,
+    "district Kota Tinggi"
+   ]
+  ],
+  "JHR03": [
+   [
+    2.0322,
+    103.3191,
+    "kluang"
+   ],
+   [
+    1.4867,
+    103.3884,
+    "pontian"
+   ],
+   [
+    2.0647,
+    103.3895,
+    "district Kluang"
+   ],
+   [
+    1.5465,
+    103.3987,
+    "district Pontian"
+   ]
+  ],
+  "JHR04": [
+   [
+    1.8473,
+    102.9347,
+    "batu pahat"
+   ],
+   [
+    2.0425,
+    102.5659,
+    "muar"
+   ],
+   [
+    2.5124,
+    102.8137,
+    "segamat"
+   ],
+   [
+    2.267,
+    102.54,
+    "tangkak"
+   ],
+   [
+    2.2749,
+    102.6387,
+    "district Tangkak"
+   ],
+   [
+    2.4843,
+    102.9638,
+    "district Segamat"
+   ],
+   [
+    2.1243,
+    102.7846,
+    "district Muar"
+   ],
+   [
+    1.9303,
+    103.0326,
+    "district Batu Pahat"
+   ]
+  ],
+  "KDH01": [
+   [
+    6.1232,
+    100.3684,
+    "kota setar"
+   ],
+   [
+    6.1685,
+    100.5185,
+    "pokok sena"
+   ],
+   [
+    6.3555,
+    100.4003,
+    "district Kubang Pasu"
+   ],
+   [
+    6.1184,
+    100.368,
+    "district Kota Setar"
+   ],
+   [
+    6.157,
+    100.5274,
+    "district Pokok Sena"
+   ]
+  ],
+  "KDH02": [
+   [
+    5.5745,
+    100.3397,
+    "kuala muda"
+   ],
+   [
+    5.9924,
+    100.4776,
+    "pendang"
+   ],
+   [
+    5.8618,
+    100.4007,
+    "district Yan"
+   ],
+   [
+    5.6944,
+    100.5118,
+    "district Kuala Muda"
+   ],
+   [
+    5.9836,
+    100.5467,
+    "district Pendang"
+   ]
+  ],
+  "KDH03": [
+   [
+    6.2978,
+    100.6632,
+    "padang terap"
+   ],
+   [
+    5.8189,
+    100.7443,
+    "sik"
+   ],
+   [
+    6.2637,
+    100.694,
+    "district Padang Terap"
+   ],
+   [
+    5.9899,
+    100.8533,
+    "district Sik"
+   ]
+  ],
+  "KDH04": [
+   [
+    5.6735,
+    100.9178,
+    "baling"
+   ],
+   [
+    5.7094,
+    100.8668,
+    "district Baling"
+   ]
+  ],
+  "KDH05": [
+   [
+    5.3664,
+    100.5526,
+    "kulim"
+   ],
+   [
+    5.2024,
+    100.6118,
+    "district Bandar Baharu"
+   ],
+   [
+    5.3989,
+    100.6456,
+    "district Kulim"
+   ]
+  ],
+  "KDH06": [
+   [
+    6.3471,
+    99.7917,
+    "district Langkawi"
+   ]
+  ],
+  "KDH07": [
+   [
+    5.789,
+    100.435,
+    "Gunung Jerai"
+   ]
+  ],
+  "KTN01": [
+   [
+    4.979,
+    102.2019,
+    "FELDA Chiku 3"
+   ],
+   [
+    4.9303,
+    102.1827,
+    "FELDA Chiku 2"
+   ],
+   [
+    4.9099,
+    102.1726,
+    "FELDA Chiku 1"
+   ],
+   [
+    6.0616,
+    102.4009,
+    "bachok"
+   ],
+   [
+    6.1248,
+    102.2378,
+    "kota bharu"
+   ],
+   [
+    5.7641,
+    102.2142,
+    "machang"
+   ],
+   [
+    6.0416,
+    102.1429,
+    "pasir mas"
+   ],
+   [
+    5.8355,
+    102.405,
+    "pasir puteh"
+   ],
+   [
+    5.8098,
+    102.1484,
+    "tanah merah"
+   ],
+   [
+    6.2003,
+    102.1707,
+    "tumpat"
+   ],
+   [
+    5.5312,
+    102.1994,
+    "kuala krai"
+   ],
+   [
+    6.0027,
+    102.3766,
+    "district باچوق / Bachok"
+   ],
+   [
+    5.4178,
+    102.1638,
+    "district كوالا كراي / Kuala Krai"
+   ],
+   [
+    5.7497,
+    102.2448,
+    "district ماچڠ / Machang"
+   ],
+   [
+    5.8408,
+    102.3871,
+    "district ڤاسير ڤوتيه / Pasir Puteh"
+   ],
+   [
+    6.0476,
+    102.262,
+    "district Kota Bharu"
+   ],
+   [
+    5.7535,
+    102.0331,
+    "district Tanah Merah"
+   ],
+   [
+    6.0006,
+    102.088,
+    "district Pasir Mas"
+   ],
+   [
+    6.1709,
+    102.1648,
+    "district Tumpat"
+   ]
+  ],
+  "KTN02": [
+   [
+    4.8793,
+    101.9652,
+    "gua musang"
+   ],
+   [
+    5.6955,
+    101.8449,
+    "jeli"
+   ],
+   [
+    4.6316,
+    101.4604,
+    "lojing"
+   ],
+   [
+    4.9471,
+    101.9594,
+    "district ڬوا موسڠ / Gua Musang"
+   ],
+   [
+    5.5746,
+    101.829,
+    "district جيلي / Jeli"
+   ]
+  ],
+  "MLK01": [
+   [
+    2.3853,
+    102.1935,
+    "district Alor Gajah"
+   ],
+   [
+    2.2404,
+    102.2516,
+    "district Melaka Tengah"
+   ],
+   [
+    2.3,
+    102.4334,
+    "district Jasin"
+   ]
+  ],
+  "NGS01": [
+   [
+    2.4722,
+    102.2324,
+    "tampin"
+   ],
+   [
+    2.5532,
+    102.4602,
+    "district Tampin"
+   ],
+   [
+    2.8568,
+    102.4724,
+    "district Jempol"
+   ]
+  ],
+  "NGS02": [
+   [
+    2.7386,
+    102.2471,
+    "kuala pilah"
+   ],
+   [
+    2.5889,
+    102.0943,
+    "rembau"
+   ],
+   [
+    2.5598,
+    102.0994,
+    "district Rembau"
+   ],
+   [
+    2.7283,
+    102.22,
+    "district Kuala Pilah"
+   ],
+   [
+    3.0415,
+    102.1146,
+    "district Jelebu"
+   ]
+  ],
+  "NGS03": [
+   [
+    2.5262,
+    101.8106,
+    "port dickson"
+   ],
+   [
+    2.7231,
+    101.9401,
+    "seremban"
+   ],
+   [
+    2.5409,
+    101.8868,
+    "district Port Dickson"
+   ],
+   [
+    2.7543,
+    101.9184,
+    "district Seremban"
+   ]
+  ],
+  "PHG01": [
+   [
+    2.79,
+    104.16,
+    "Pulau Tioman"
+   ]
+  ],
+  "PHG02": [
+   [
+    3.7974,
+    103.3219,
+    "kuantan"
+   ],
+   [
+    3.4896,
+    103.3904,
+    "pekan"
+   ],
+   [
+    3.0645,
+    103.0813,
+    "muadzam shah"
+   ],
+   [
+    3.8593,
+    103.0907,
+    "district Kuantan"
+   ],
+   [
+    3.3392,
+    103.1868,
+    "district Pekan"
+   ]
+  ],
+  "PHG03": [
+   [
+    3.9367,
+    102.372,
+    "jerantut"
+   ],
+   [
+    3.4506,
+    102.4191,
+    "temerloh"
+   ],
+   [
+    3.5823,
+    102.7747,
+    "maran"
+   ],
+   [
+    3.2728,
+    102.4523,
+    "bera"
+   ],
+   [
+    3.4799,
+    102.5923,
+    "chenor"
+   ],
+   [
+    3.7672,
+    102.5481,
+    "jengka"
+   ],
+   [
+    4.2582,
+    102.5518,
+    "district Jerantut"
+   ],
+   [
+    3.5948,
+    102.265,
+    "district Temerloh"
+   ],
+   [
+    3.1688,
+    102.5585,
+    "district Bera"
+   ],
+   [
+    3.6151,
+    102.6687,
+    "district Maran"
+   ]
+  ],
+  "PHG04": [
+   [
+    3.5196,
+    101.9133,
+    "bentong"
+   ],
+   [
+    3.795,
+    101.856,
+    "raub"
+   ],
+   [
+    4.3483,
+    101.9134,
+    "district Lipis"
+   ],
+   [
+    3.8596,
+    101.8326,
+    "district Raub"
+   ],
+   [
+    3.3833,
+    102.0134,
+    "district Bentong"
+   ]
+  ],
+  "PHG05": [
+   [
+    3.349,
+    101.8213,
+    "Bukit Tinggi"
+   ],
+   [
+    3.3317,
+    101.8576,
+    "Janda Baik"
+   ],
+   [
+    3.3505,
+    101.7907,
+    "Genting Sempah"
+   ],
+   [
+    3.3505,
+    101.7907,
+    "genting sempah"
+   ],
+   [
+    3.3317,
+    101.8576,
+    "janda baik"
+   ],
+   [
+    3.349,
+    101.8213,
+    "bukit tinggi"
+   ]
+  ],
+  "PHG06": [
+   [
+    3.7119,
+    101.7362,
+    "Bukit Fraser"
+   ],
+   [
+    3.4237,
+    101.7934,
+    "Genting Highlands"
+   ],
+   [
+    3.4237,
+    101.7934,
+    "genting highlands"
+   ],
+   [
+    3.7119,
+    101.7362,
+    "bukit fraser"
+   ],
+   [
+    4.4738,
+    101.4778,
+    "district Cameron Highlands"
+   ]
+  ],
+  "PHG07": [
+   [
+    2.8049,
+    103.4392,
+    "rompin"
+   ],
+   [
+    2.8049,
+    103.4392,
+    "rompin"
+   ],
+   [
+    2.6522,
+    103.6225,
+    "endau"
+   ],
+   [
+    2.8714,
+    103.1418,
+    "district Rompin"
+   ]
+  ],
+  "PLS01": [
+   [
+    6.4389,
+    100.1945,
+    "kangar"
+   ],
+   [
+    6.6669,
+    100.3194,
+    "padang besar"
+   ],
+   [
+    6.4307,
+    100.2719,
+    "arau"
+   ]
+  ],
+  "PNG01": [
+   [
+    5.2081,
+    100.4772,
+    "district Seberang Perai Selatan"
+   ],
+   [
+    5.3567,
+    100.2301,
+    "district Barat Daya"
+   ],
+   [
+    5.4073,
+    100.2855,
+    "district Timur Laut"
+   ],
+   [
+    5.4999,
+    100.442,
+    "district Seberang Perai Utara"
+   ],
+   [
+    5.3639,
+    100.4592,
+    "district Seberang Perai Tengah"
+   ]
+  ],
+  "PRK01": [
+   [
+    4.1991,
+    101.2599,
+    "tapah"
+   ],
+   [
+    3.8311,
+    101.4026,
+    "slim river"
+   ],
+   [
+    4.1339,
+    101.3224,
+    "district Batang Padang"
+   ],
+   [
+    3.8546,
+    101.4625,
+    "district Muallim"
+   ]
+  ],
+  "PRK02": [
+   [
+    4.7721,
+    100.9409,
+    "kuala kangsar"
+   ],
+   [
+    4.8197,
+    101.0722,
+    "sungai siput"
+   ],
+   [
+    4.5987,
+    101.09,
+    "ipoh"
+   ],
+   [
+    4.4795,
+    101.038,
+    "batu gajah"
+   ],
+   [
+    4.3007,
+    101.1614,
+    "kampar"
+   ],
+   [
+    4.8337,
+    101.0948,
+    "district Kuala Kangsar"
+   ],
+   [
+    4.4088,
+    101.2021,
+    "district Kampar"
+   ],
+   [
+    4.5711,
+    101.1347,
+    "district Kinta"
+   ]
+  ],
+  "PRK03": [
+   [
+    5.1095,
+    100.9679,
+    "lenggong"
+   ],
+   [
+    5.7058,
+    100.9994,
+    "pengkalan hulu"
+   ],
+   [
+    5.4307,
+    101.1296,
+    "grik"
+   ]
+  ],
+  "PRK04": [
+   [
+    5.5512,
+    101.3421,
+    "Pulau Banding (Temengor)"
+   ],
+   [
+    5.7,
+    101.45,
+    "Belum (manual)"
+   ]
+  ],
+  "PRK05": [
+   [
+    4.1815,
+    100.9373,
+    "kampung gajah"
+   ],
+   [
+    4.0232,
+    101.0262,
+    "teluk intan"
+   ],
+   [
+    3.9906,
+    100.7864,
+    "bagan datuk"
+   ],
+   [
+    4.3613,
+    100.9509,
+    "seri iskandar"
+   ],
+   [
+    4.5003,
+    100.7824,
+    "beruas"
+   ],
+   [
+    4.4769,
+    100.9094,
+    "parit"
+   ],
+   [
+    4.2246,
+    100.6212,
+    "lumut"
+   ],
+   [
+    4.2162,
+    100.6952,
+    "sitiawan"
+   ],
+   [
+    4.2265,
+    100.5601,
+    "pulau pangkor"
+   ],
+   [
+    4.3245,
+    100.7085,
+    "district Manjung"
+   ],
+   [
+    3.8733,
+    100.9723,
+    "district Bagan Datuk"
+   ],
+   [
+    4.004,
+    101.0949,
+    "district Hilir Perak"
+   ],
+   [
+    4.26,
+    100.9108,
+    "district Perak Tengah"
+   ]
+  ],
+  "PRK06": [
+   [
+    4.8547,
+    100.7439,
+    "taiping"
+   ],
+   [
+    5.0122,
+    100.5336,
+    "bagan serai"
+   ],
+   [
+    5.13,
+    100.4894,
+    "parit buntar"
+   ],
+   [
+    5.0071,
+    100.5623,
+    "district Kerian"
+   ],
+   [
+    4.9578,
+    100.76,
+    "district Larut, Matang dan Selama"
+   ]
+  ],
+  "PRK07": [
+   [
+    4.8619,
+    100.793,
+    "Bukit Larut"
+   ],
+   [
+    4.8619,
+    100.793,
+    "bukit larut"
+   ]
+  ],
+  "SBH01": [
+   [
+    5.8391,
+    118.1159,
+    "sandakan"
+   ],
+   [
+    5.8391,
+    118.1159,
+    "sandakan"
+   ],
+   [
+    5.5097,
+    118.287,
+    "sukau"
+   ],
+   [
+    5.4157,
+    118.0469,
+    "district Kinabatangan"
+   ]
+  ],
+  "SBH02": [
+   [
+    5.898,
+    117.5598,
+    "beluran"
+   ],
+   [
+    5.6272,
+    117.1308,
+    "telupid"
+   ],
+   [
+    5.2113,
+    116.8352,
+    "pinangah"
+   ],
+   [
+    5.8391,
+    118.1159,
+    "sandakan"
+   ],
+   [
+    5.1116,
+    117.0206,
+    "district Tongod"
+   ],
+   [
+    5.7631,
+    117.1412,
+    "district Telupid"
+   ],
+   [
+    6.2009,
+    117.3887,
+    "district Beluran"
+   ]
+  ],
+  "SBH03": [
+   [
+    5.0216,
+    118.3276,
+    "lahad datu"
+   ],
+   [
+    4.6839,
+    118.2476,
+    "kunak"
+   ],
+   [
+    5.0762,
+    119.0726,
+    "sahabat"
+   ],
+   [
+    4.4791,
+    118.6119,
+    "semporna"
+   ],
+   [
+    5.0205,
+    118.8891,
+    "tungku"
+   ],
+   [
+    4.2435,
+    117.8853,
+    "tawau"
+   ],
+   [
+    4.4917,
+    118.4409,
+    "district Semporna"
+   ],
+   [
+    4.7041,
+    118.0584,
+    "district Kunak"
+   ],
+   [
+    5.1008,
+    118.394,
+    "district Lahad Datu"
+   ]
+  ],
+  "SBH04": [
+   [
+    4.2435,
+    117.8853,
+    "tawau"
+   ],
+   [
+    4.4144,
+    117.4906,
+    "kalabakan"
+   ],
+   [
+    4.2435,
+    117.8853,
+    "tawau"
+   ],
+   [
+    4.4921,
+    117.4444,
+    "district Kalabakan"
+   ]
+  ],
+  "SBH05": [
+   [
+    6.8825,
+    116.8494,
+    "kudat"
+   ],
+   [
+    6.4951,
+    116.7618,
+    "kota marudu"
+   ],
+   [
+    6.7303,
+    117.0544,
+    "pitas"
+   ],
+   [
+    7.2543,
+    117.1669,
+    "pulau banggi"
+   ],
+   [
+    6.8825,
+    116.8494,
+    "kudat"
+   ],
+   [
+    6.4362,
+    116.7947,
+    "district Kota Marudu"
+   ],
+   [
+    6.7274,
+    117.1043,
+    "district Pitas"
+   ]
+  ],
+  "SBH06": [
+   [
+    6.075,
+    116.558,
+    "Gunung Kinabalu"
+   ]
+  ],
+  "SBH07": [
+   [
+    5.978,
+    116.0729,
+    "kota kinabalu"
+   ],
+   [
+    5.9511,
+    116.6663,
+    "ranau"
+   ],
+   [
+    6.3498,
+    116.4293,
+    "kota belud"
+   ],
+   [
+    6.1763,
+    116.2328,
+    "tuaran"
+   ],
+   [
+    5.733,
+    115.9321,
+    "papar"
+   ],
+   [
+    5.8833,
+    116.05,
+    "putatan"
+   ],
+   [
+    5.6257,
+    116.0129,
+    "district Papar"
+   ],
+   [
+    6.0703,
+    116.3217,
+    "district Tuaran"
+   ],
+   [
+    6.3152,
+    116.5037,
+    "district Kota Belud"
+   ],
+   [
+    5.9178,
+    116.7728,
+    "district Ranau"
+   ],
+   [
+    5.8775,
+    116.0593,
+    "district Putatan"
+   ],
+   [
+    5.8453,
+    116.1988,
+    "district Penampang"
+   ],
+   [
+    6.0053,
+    116.1617,
+    "district Kota Kinabalu"
+   ]
+  ],
+  "SBH08": [
+   [
+    4.5385,
+    116.3117,
+    "pensiangan"
+   ],
+   [
+    5.3317,
+    116.1523,
+    "keningau"
+   ],
+   [
+    5.6688,
+    116.3655,
+    "tambunan"
+   ],
+   [
+    5.0397,
+    116.4258,
+    "nabawan"
+   ],
+   [
+    5.266,
+    116.2602,
+    "district Keningau"
+   ],
+   [
+    4.6115,
+    116.4454,
+    "district Nabawan"
+   ],
+   [
+    5.6754,
+    116.4005,
+    "district Tambunan"
+   ]
+  ],
+  "SBH09": [
+   [
+    5.3471,
+    115.743,
+    "beaufort"
+   ],
+   [
+    5.5676,
+    115.6009,
+    "kuala penyu"
+   ],
+   [
+    5.0764,
+    115.5494,
+    "sipitang"
+   ],
+   [
+    5.1213,
+    115.9417,
+    "tenom"
+   ],
+   [
+    4.4057,
+    115.7306,
+    "long pasia"
+   ],
+   [
+    5.4753,
+    115.8035,
+    "membakut"
+   ],
+   [
+    5.2126,
+    115.6058,
+    "weston"
+   ],
+   [
+    4.6495,
+    115.705,
+    "district Sipitang"
+   ],
+   [
+    5.3168,
+    115.6946,
+    "district Beaufort"
+   ],
+   [
+    5.4278,
+    115.4927,
+    "district Kuala Penyu"
+   ],
+   [
+    4.8946,
+    115.9353,
+    "district Tenom"
+   ]
+  ],
+  "SGR01": [
+   [
+    3.233,
+    101.7146,
+    "gombak"
+   ],
+   [
+    2.8009,
+    101.7094,
+    "sepang"
+   ],
+   [
+    3.0739,
+    101.5185,
+    "shah alam"
+   ],
+   [
+    3.5589,
+    101.5813,
+    "district Hulu Selangor"
+   ],
+   [
+    2.7925,
+    101.6853,
+    "district Sepang"
+   ],
+   [
+    3.0948,
+    101.5737,
+    "district Petaling"
+   ],
+   [
+    3.0634,
+    101.85,
+    "district Hulu Langat"
+   ],
+   [
+    3.2814,
+    101.6498,
+    "district Gombak"
+   ]
+  ],
+  "SGR02": [
+   [
+    3.3315,
+    101.2513,
+    "kuala selangor"
+   ],
+   [
+    3.7633,
+    100.9845,
+    "sabak bernam"
+   ],
+   [
+    3.6805,
+    101.0889,
+    "district Sabak Bernam"
+   ],
+   [
+    3.3952,
+    101.3241,
+    "district Kuala Selangor"
+   ]
+  ],
+  "SGR03": [
+   [
+    3.0448,
+    101.4447,
+    "klang"
+   ],
+   [
+    2.8287,
+    101.5015,
+    "district Kuala Langat"
+   ],
+   [
+    3.0335,
+    101.3867,
+    "district Klang"
+   ]
+  ],
+  "SWK01": [
+   [
+    4.7534,
+    115.0093,
+    "limbang"
+   ],
+   [
+    4.8597,
+    115.4083,
+    "lawas"
+   ],
+   [
+    4.8887,
+    115.2085,
+    "sundar"
+   ],
+   [
+    4.7849,
+    115.2742,
+    "trusan"
+   ],
+   [
+    4.5246,
+    115.4597,
+    "district Lawas"
+   ],
+   [
+    4.2932,
+    115.1125,
+    "district Limbang"
+   ]
+  ],
+  "SWK02": [
+   [
+    4.394,
+    113.988,
+    "miri"
+   ],
+   [
+    3.8617,
+    113.715,
+    "niah"
+   ],
+   [
+    4.0578,
+    113.8461,
+    "bekenu"
+   ],
+   [
+    4.1795,
+    114.3211,
+    "marudi"
+   ],
+   [
+    3.3559,
+    114.8305,
+    "district Telang Usan"
+   ],
+   [
+    3.5777,
+    114.2528,
+    "district Beluru"
+   ],
+   [
+    3.6629,
+    115.1223,
+    "district Miri"
+   ],
+   [
+    3.735,
+    113.7665,
+    "district Subis"
+   ]
+  ],
+  "SWK03": [
+   [
+    2.7062,
+    113.7816,
+    "belaga"
+   ],
+   [
+    2.8778,
+    112.8523,
+    "tatau"
+   ],
+   [
+    3.1089,
+    113.2692,
+    "sebauh"
+   ],
+   [
+    3.1874,
+    113.0473,
+    "bintulu"
+   ],
+   [
+    3.0991,
+    113.5585,
+    "district Sebauh"
+   ],
+   [
+    2.5594,
+    114.269,
+    "district Belaga"
+   ],
+   [
+    3.3011,
+    113.2305,
+    "district Bintulu"
+   ],
+   [
+    2.6424,
+    113.0184,
+    "district Tatau"
+   ]
+  ],
+  "SWK04": [
+   [
+    2.2906,
+    111.8256,
+    "sibu"
+   ],
+   [
+    2.893,
+    112.0913,
+    "mukah"
+   ],
+   [
+    2.7412,
+    111.9388,
+    "dalat"
+   ],
+   [
+    2.0069,
+    112.5493,
+    "song"
+   ],
+   [
+    2.8213,
+    111.7063,
+    "igan"
+   ],
+   [
+    2.8572,
+    111.8739,
+    "oya"
+   ],
+   [
+    2.9256,
+    112.5425,
+    "balingian"
+   ],
+   [
+    2.0996,
+    112.1568,
+    "kanowit"
+   ],
+   [
+    2.0139,
+    112.9357,
+    "kapit"
+   ],
+   [
+    1.7583,
+    113.8073,
+    "district Bukit Mabong"
+   ],
+   [
+    2.18,
+    113.114,
+    "district Kapit"
+   ],
+   [
+    2.4514,
+    112.4432,
+    "district Selangau"
+   ],
+   [
+    2.8261,
+    112.351,
+    "district Mukah"
+   ],
+   [
+    2.6945,
+    111.9872,
+    "district Dalat"
+   ],
+   [
+    2.3001,
+    111.8796,
+    "district Sibu"
+   ],
+   [
+    1.9512,
+    112.2191,
+    "district Kanowit"
+   ],
+   [
+    1.7617,
+    112.5338,
+    "district Song"
+   ]
+  ],
+  "SWK05": [
+   [
+    2.1295,
+    111.5231,
+    "sarikei"
+   ],
+   [
+    2.6744,
+    111.5341,
+    "matu"
+   ],
+   [
+    2.0241,
+    111.9176,
+    "julau"
+   ],
+   [
+    2.1545,
+    111.2543,
+    "rajang"
+   ],
+   [
+    2.514,
+    111.4323,
+    "daro"
+   ],
+   [
+    2.1684,
+    111.636,
+    "bintangor"
+   ],
+   [
+    2.2345,
+    111.2197,
+    "belawai"
+   ],
+   [
+    1.7899,
+    111.6921,
+    "district Pakan"
+   ],
+   [
+    2.647,
+    111.6954,
+    "district Matu"
+   ],
+   [
+    2.1657,
+    111.641,
+    "district Meradong"
+   ],
+   [
+    1.8038,
+    111.9375,
+    "district Julau"
+   ],
+   [
+    2.2682,
+    111.3195,
+    "district Tanjung Manis"
+   ],
+   [
+    2.0613,
+    111.4455,
+    "district Sarikei"
+   ]
+  ],
+  "SWK06": [
+   [
+    1.0433,
+    111.8322,
+    "lubok antu"
+   ],
+   [
+    1.2376,
+    111.4621,
+    "sri aman"
+   ],
+   [
+    1.8858,
+    111.3044,
+    "roban"
+   ],
+   [
+    1.5617,
+    111.4231,
+    "debak"
+   ],
+   [
+    1.8009,
+    111.1211,
+    "kabong"
+   ],
+   [
+    1.3519,
+    111.1701,
+    "lingga"
+   ],
+   [
+    1.4116,
+    111.5281,
+    "betong"
+   ],
+   [
+    1.4541,
+    111.4814,
+    "spaoh"
+   ],
+   [
+    1.6177,
+    111.2928,
+    "pusa"
+   ],
+   [
+    1.7408,
+    111.3374,
+    "saratok"
+   ],
+   [
+    1.7533,
+    111.4286,
+    "district Saratok"
+   ],
+   [
+    1.8824,
+    111.2466,
+    "district Kabong"
+   ],
+   [
+    1.555,
+    111.182,
+    "district Pusa"
+   ],
+   [
+    1.51,
+    111.5476,
+    "district Betong"
+   ],
+   [
+    1.2914,
+    111.8677,
+    "district Lubok Antu"
+   ],
+   [
+    1.1826,
+    111.4341,
+    "district Sri Aman"
+   ],
+   [
+    1.3153,
+    111.2329,
+    "district Lingga"
+   ],
+   [
+    1.1603,
+    111.1244,
+    "district Pantu"
+   ]
+  ],
+  "SWK07": [
+   [
+    1.1693,
+    110.569,
+    "serian"
+   ],
+   [
+    1.3925,
+    110.7533,
+    "simunjan"
+   ],
+   [
+    1.5183,
+    110.9359,
+    "sebuyau"
+   ],
+   [
+    1.0178,
+    110.4382,
+    "district Tebedu"
+   ],
+   [
+    1.1092,
+    110.677,
+    "district Serian"
+   ],
+   [
+    1.3635,
+    110.8132,
+    "district Simunjan"
+   ],
+   [
+    1.4492,
+    110.4928,
+    "district Samarahan"
+   ],
+   [
+    1.5307,
+    110.6317,
+    "district Asajaya"
+   ],
+   [
+    1.2908,
+    110.7354,
+    "district Gedong"
+   ],
+   [
+    1.4232,
+    110.9386,
+    "district Sebuyau"
+   ]
+  ],
+  "SWK08": [
+   [
+    1.5598,
+    110.3454,
+    "kuching"
+   ],
+   [
+    1.4179,
+    110.1553,
+    "bau"
+   ],
+   [
+    1.6716,
+    109.8536,
+    "lundu"
+   ],
+   [
+    1.8053,
+    109.7783,
+    "sematan"
+   ],
+   [
+    1.4597,
+    110.3279,
+    "district Kuching"
+   ],
+   [
+    1.381,
+    110.1182,
+    "district Bau"
+   ],
+   [
+    1.6614,
+    109.8501,
+    "district Lundu"
+   ]
+  ],
+  "SWK09": [],
+  "TRG01": [
+   [
+    5.3296,
+    103.1383,
+    "kuala terengganu"
+   ],
+   [
+    5.2067,
+    103.205,
+    "marang"
+   ],
+   [
+    5.2819,
+    103.0807,
+    "district Kuala Terengganu"
+   ],
+   [
+    5.4043,
+    103.0021,
+    "district Kuala Nerus"
+   ],
+   [
+    5.0716,
+    103.2094,
+    "district Marang"
+   ]
+  ],
+  "TRG02": [
+   [
+    4.2434,
+    103.4253,
+    "besut"
+   ],
+   [
+    5.4487,
+    102.7887,
+    "district Setiu"
+   ],
+   [
+    5.5966,
+    102.5194,
+    "district Besut"
+   ]
+  ],
+  "TRG03": [
+   [
+    4.9107,
+    102.7651,
+    "hulu terengganu"
+   ],
+   [
+    5.0492,
+    102.7747,
+    "district Hulu Terengganu"
+   ]
+  ],
+  "TRG04": [
+   [
+    4.7644,
+    103.4184,
+    "dungun"
+   ],
+   [
+    4.2346,
+    103.4236,
+    "kemaman"
+   ],
+   [
+    4.6755,
+    103.1414,
+    "district Dungun"
+   ],
+   [
+    4.2798,
+    103.2238,
+    "district Kemaman"
+   ]
+  ],
+  "WLY01": [
+   [
+    3.1517,
+    101.6942,
+    "kuala lumpur"
+   ],
+   [
+    2.918,
+    101.6841,
+    "putrajaya"
+   ],
+   [
+    3.2043,
+    101.6962,
+    "district Wangsa Maju"
+   ],
+   [
+    3.0604,
+    101.6996,
+    "district Bandar Tun Razak"
+   ]
+  ],
+  "WLY02": [
+   [
+    5.3112,
+    115.2191,
+    "labuan"
+   ]
+  ]
+ },
+ "special": {
+  "JHR01": [
+   [
+    "Pulau Aur",
+    2.45,
+    104.52,
+    8,
+    "manual"
+   ],
+   [
+    "Pulau Pemanggil",
+    2.58,
+    104.33,
+    6,
+    "manual"
+   ]
+  ],
+  "KDH07": [
+   [
+    "Gunung Jerai",
+    5.789,
+    100.435,
+    4,
+    "manual"
+   ]
+  ],
+  "KTN01": [
+   [
+    "FELDA Chiku 1",
+    4.9099,
+    102.1726,
+    5,
+    "osm"
+   ],
+   [
+    "FELDA Chiku 2",
+    4.9303,
+    102.1827,
+    5,
+    "osm"
+   ],
+   [
+    "FELDA Chiku 3",
+    4.979,
+    102.2019,
+    5,
+    "osm"
+   ]
+  ],
+  "PHG01": [
+   [
+    "Pulau Tioman",
+    2.79,
+    104.16,
+    16,
+    "manual"
+   ]
+  ],
+  "PHG05": [
+   [
+    "Genting Sempah",
+    3.3505,
+    101.7907,
+    4,
+    "osm"
+   ],
+   [
+    "Janda Baik",
+    3.3317,
+    101.8576,
+    4,
+    "osm"
+   ],
+   [
+    "Bukit Tinggi",
+    3.349,
+    101.8213,
+    4,
+    "osm"
+   ]
+  ],
+  "PHG06": [
+   [
+    "Genting Highlands",
+    3.4237,
+    101.7934,
+    3,
+    "osm"
+   ],
+   [
+    "Bukit Fraser",
+    3.7119,
+    101.7362,
+    4,
+    "osm"
+   ]
+  ],
+  "PRK07": [
+   [
+    "Bukit Larut",
+    4.8619,
+    100.793,
+    3,
+    "osm"
+   ]
+  ],
+  "SBH06": [
+   [
+    "Gunung Kinabalu",
+    6.075,
+    116.558,
+    6,
+    "manual"
+   ]
+  ],
+  "SWK09": []
+ },
+ "ungeocoded": [
+  "JHR01:pulau aur",
+  "JHR01:pulau pemanggil",
+  "JHR04:gemas johor",
+  "KDH01:kubang pasu",
+  "KDH02:yan",
+  "KDH05:baharu",
+  "KDH06:langkawi",
+  "KDH07:puncak gunung jerai",
+  "KTN01:chiku",
+  "KTN02:galas",
+  "KTN02:bertam",
+  "NGS01:jempol",
+  "NGS02:jelebu",
+  "PHG01:pulau tioman",
+  "PHG04:lipis",
+  "PHG06:cameron highlands",
+  "PHG07:pontian",
+  "PRK01:tanjung malim",
+  "PRK04:temengor",
+  "PRK04:belum",
+  "PRK06:selama",
+  "SBH01:bukit garam",
+  "SBH01:semawang",
+  "SBH01:temanggong",
+  "SBH01:tambisan",
+  "SBH02:terusan",
+  "SBH02:kuamut",
+  "SBH03:silabukan",
+  "SBH04:balong",
+  "SBH04:merotai",
+  "SBH06:gunung kinabalu",
+  "SBH07:penampang",
+  "SBH07:pantai",
+  "SBH08:pendalaman",
+  "SBH09:pendalaman",
+  "SGR01:petaling",
+  "SGR01:hulu langat",
+  "SGR01:hulu selangor",
+  "SGR03:kuala langat",
+  "SWK02:sibuti",
+  "SWK03:pandan",
+  "SWK03:suai",
+  "SWK06:engkelili",
+  "SWK07:samarahan",
+  "SWK07:meludam",
+  "SWK09:zon khas",
+  "SWK09:kampung patarikan",
+  "TRG01:kuala nerus",
+  "TRG02:setiu"
+ ]
+}
