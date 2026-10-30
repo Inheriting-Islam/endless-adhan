@@ -94,6 +94,9 @@ async function boot() {
 
   await ask({ kind: 'loadMasjids', data: { lat: masjids.lat, lon: masjids.lon, profile: masjids.profile, city: masjids.city, nCities: masjids.nCities } });
 
+  // Bands draw in after the opening line (02 §1); immediate when the opening is skipped.
+  const bandStart = performance.now() + (document.body.classList.contains('opening-active') ? 3800 : 0);
+  globe.addFrameHook(() => { globe.uBandGain.value = Math.min(1, Math.max(0, (performance.now() - bandStart) / 2500)); });
   globe.addFrameHook(() => frame(grid));
   setInterval(tick, 1000);
   tick();
@@ -134,6 +137,7 @@ function frame(grid: Uint8Array) {
   if (layer) layer.uDist.value = globe.camera.position.length();
   app.qibla?.update(globe.camera.position.length());
   app.landmarks?.update();
+  ui.placeBandLabels(globe.camera, globe.renderer.domElement);
   ui.frame(now);
 }
 
@@ -153,6 +157,21 @@ function tick() {
   ui.setTicker(recent.map((e) => ({ ...e, c: app.cities[e.city]! })));
   ui.setNext(nextPrayerForHome());
   // Qibla lines from a sample of masjids entering now.
+  // Prayer-name labels riding each band: median position of masjids entering that prayer on the visible side.
+  {
+    const cp = app.globe.camera.position.clone().normalize();
+    const by: { lat: number; lon: number }[][] = [[], [], [], [], []];
+    for (const p of live.enteringPoints(nowMin, 400)) {
+      const la = masjids.lat[p.idx]!, lo = masjids.lon[p.idx]!;
+      const v = toXYZ(la, lo, 1) as number[];
+      if (v[0]! * cp.x + v[1]! * cp.y + v[2]! * cp.z > 0.25) by[p.prayer]!.push({ lat: la, lon: lo });
+    }
+    ui.setBandLabels(by.map((pts) => {
+      if (pts.length < 3) return null;
+      const la = pts.map((q) => q.lat).sort((a, b) => a - b), lo = pts.map((q) => q.lon).sort((a, b) => a - b);
+      return { lat: la[la.length >> 1]!, lon: lo[lo.length >> 1]! };
+    }));
+  }
   if (app.focus) {
     // While a voice plays, show only that masjid's direction to the qibla.
     app.qibla?.setSources([[masjids.lat[app.focus.idx]!, masjids.lon[app.focus.idx]!, app.focus.prayer]]);

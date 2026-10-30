@@ -154,6 +154,37 @@ export const ui = {
     g.fillRect(w / 2 - 0.75, 0, 1.5, h);
   },
 
+  bandAnchors: [] as ({ lat: number; lon: number } | null)[],
+  setBandLabels(anchors: ({ lat: number; lon: number } | null)[]) { this.bandAnchors = anchors; },
+  placeBandLabels(camera: any, canvas: HTMLCanvasElement) {
+    let host = document.getElementById('bandLabels');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'bandLabels';
+      host.className = 'band-labels';
+      host.setAttribute('aria-hidden', 'true');
+      for (let p = 0; p < 5; p++) {
+        const el = document.createElement('div');
+        el.className = 'band-label';
+        el.style.color = PRAYER_COLORS[p]!;
+        host.appendChild(el);
+      }
+      document.body.appendChild(host);
+    }
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    this.bandAnchors.forEach((a, p) => {
+      const el = host!.children[p] as HTMLElement;
+      if (!a) { el.style.opacity = '0'; return; }
+      const v = fromXYZ(0, 0, 0); void v;
+      const c = Math.cos(a.lat * Math.PI / 180);
+      const pos = { x: c * Math.cos(a.lon * Math.PI / 180) * 1.02, y: Math.sin(a.lat * Math.PI / 180) * 1.02, z: -c * Math.sin(a.lon * Math.PI / 180) * 1.02 };
+      const vec = camera.position.clone().set(pos.x, pos.y, pos.z).project(camera);
+      el.textContent = pn(p);
+      el.style.transform = `translate(${(vec.x * 0.5 + 0.5) * w}px, ${(-vec.y * 0.5 + 0.5) * h}px) translate(-50%, -190%)`;
+      el.style.opacity = '1';
+    });
+  },
+
   setRamadan(on: boolean) {
     let chip = document.getElementById('ramadanChip');
     if (!chip) {
