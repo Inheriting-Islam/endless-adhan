@@ -447,6 +447,22 @@ export function initUI(app: any) {
     if (i >= 0) openMasjid(i);
   });
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { $('masjidCard').hidden = true; $('howPanel').hidden = true; }
+    if (e.key === 'Escape') { $('masjidCard').hidden = true; $('howPanel').hidden = true; document.querySelector('.dayart')?.remove(); return; }
+    // Keyboard globe controls (when focus isn't in a form control): arrows rotate, +/- zoom.
+    const tag = (e.target as HTMLElement)?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    const cam = A.globe?.camera;
+    if (!cam) return;
+    const step = 0.06 * Math.max(0.15, cam.position.length() - 1);
+    const up = cam.up.clone(), right = cam.position.clone().cross(up).normalize();
+    let moved = true;
+    if (e.key === 'ArrowLeft') cam.position.applyAxisAngle(up, -step);
+    else if (e.key === 'ArrowRight') cam.position.applyAxisAngle(up, step);
+    else if (e.key === 'ArrowUp') cam.position.applyAxisAngle(right, -step);
+    else if (e.key === 'ArrowDown') cam.position.applyAxisAngle(right, step);
+    else if (e.key === '+' || e.key === '=') cam.position.multiplyScalar(Math.max(1.08 / cam.position.length(), 0.9));
+    else if (e.key === '-' || e.key === '_') cam.position.multiplyScalar(Math.min(9 / cam.position.length(), 1.1));
+    else moved = false;
+    if (moved) { e.preventDefault(); cam.lookAt(0, 0, 0); A.globe.controls.update(); ui.endOpening(); }
   });
 }
