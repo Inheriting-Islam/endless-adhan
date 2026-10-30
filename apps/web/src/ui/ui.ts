@@ -8,6 +8,7 @@ import { PROFILE_LIST } from '@schedule/profiles.ts';
 import { distanceKm, qiblaBearing, fromXYZ } from '../geo.ts';
 import { explainHTML, countHTML } from './explain.ts';
 import type { CityRow } from '../live.ts';
+import { t as tr, pn, num, applyLang, lang } from './i18n.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const DAY = 86_400_000;
@@ -61,7 +62,7 @@ export const ui = {
 
   setCounter(by: number[]) {
     const total = by.reduce((a, b) => a + b, 0);
-    $('counterNum').textContent = total.toLocaleString();
+    $('counterNum').textContent = num(total);
     $('counter').title = by.map((n, p) => `${PRAYER_NAMES[p]}: ${n.toLocaleString()}`).join(' · ');
   },
 
@@ -72,12 +73,12 @@ export const ui = {
     ol.dataset.key = key;
     ol.innerHTML = '';
     if (!rows.length) {
-      ol.innerHTML = `<li class="what" style="cursor:default">Waiting for the next prayer time…</li>`;
+      ol.innerHTML = `<li class="what" style="cursor:default">${tr().waiting}</li>`;
       return;
     }
     for (const r of rows) {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="dot" style="color:${PRAYER_COLORS[r.prayer]}"></span><span class="what">${PRAYER_NAMES[r.prayer]}</span><span class="where">· ${esc(r.c.name)}, ${esc(r.c.country)}</span>`;
+      li.innerHTML = `<span class="dot" style="color:${PRAYER_COLORS[r.prayer]}"></span><span class="what">${pn(r.prayer)}</span><span class="where">· ${esc(r.c.name)}, ${esc(r.c.country)}</span>`;
       li.title = `Calculated ${PRAYER_NAMES[r.prayer]} began here · ${r.c.n} mapped masjid${r.c.n === 1 ? '' : 's'} in this area`;
       li.onclick = () => main.flyTo(r.c.lat, r.c.lon, 1.6);
       ol.appendChild(li);
@@ -88,7 +89,8 @@ export const ui = {
     if (!n) { $('nextMain').textContent = '—'; return; }
     const mins = Math.max(0, Math.round((n.ms - clock.now()) / 60000));
     const h = Math.floor(mins / 60), m = mins % 60;
-    $('nextMain').textContent = `${n.name} in ${h ? `${h}h ` : ''}${m}m`;
+    const pi = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].indexOf(n.name);
+    $('nextMain').textContent = tr().inTime(pi >= 0 ? pn(pi) : n.name, h, m);
     $('nextPlace').textContent = `${n.place} · ${fmtTime(n.ms, A.home?.tz)}`;
   },
 
@@ -140,9 +142,11 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 // ---------- listening ----------
 async function startListening(target?: { idx: number; prayer: number }) {
+  ui.endOpening();
+  // Schedules may still be loading right after the page opens.
+  for (let k = 0; k < 100 && !A.live; k++) await new Promise((r) => setTimeout(r, 100));
   const { listener, live, masjids, globe } = A;
   if (!live || !masjids) return;
-  ui.endOpening();
   let pick = target;
   if (!pick) {
     // A masjid near the view centre that has just entered its time (else the nearest recent one anywhere in view).
@@ -150,24 +154,28 @@ async function startListening(target?: { idx: number; prayer: number }) {
     const { lat, lon } = fromXYZ(c.x, c.y, c.z);
     const nowMin = (clock.now() - live.dayMs) / 60000;
     const cands = live.enteringPoints(nowMin, 400);
+    // Prefer places people know: distance discounted by how many masjids the city has.
     let bd = Infinity;
     for (const e of cands) {
       const d = distanceKm(lat, lon, masjids.lat[e.idx], masjids.lon[e.idx]);
-      if (d < bd) { bd = d; pick = e; }
+      const c = A.cities[masjids.city[e.idx]];
+      const score = d / (1 + Math.log10(1 + (c?.n ?? 0)) * 2 + Math.log10(1 + (c?.pop ?? 0)) * 0.5);
+      if (score < bd) { bd = score; pick = e; }
     }
   }
   const voice = VOICES[0]!;
   const prayer = pick?.prayer ?? 1;
   const city = pick ? (A.cities[masjids.city[pick.idx]] ?? nearestCity(masjids.lat[pick.idx], masjids.lon[pick.idx])) : null;
   currentListen = pick ? { idx: pick.idx, prayer, city } : null;
+  A.focus = currentListen;
   $('caption').hidden = false;
   document.body.classList.add('listening');
   $('capTranslit').textContent = 'Allāhu akbar, Allāhu akbar';
   $('capTrans').textContent = 'God is the Greatest, God is the Greatest';
   const cr = $('voiceCredit');
   cr.hidden = false;
-  cr.innerHTML = `<div>Voice: ${esc(voice.credit)}</div><div class="sample">${voice.sample ? 'Sample voice, not this masjid’s own muezzin' : 'This masjid’s muezzin'}</div>` +
-    (city ? `<div class="where">Calculated ${PRAYER_NAMES[prayer]} began · ${esc(city.name)}</div>` : '');
+  cr.innerHTML = `<div>Voice: ${esc(voice.credit)}</div><div class="sample">${voice.sample ? tr().sample : tr().own}</div>` +
+    (city ? `<div class="where">${tr().began(pn(prayer))} · ${esc(city.name)}</div>` : '');
   try {
     await listener.play(voice, prayer === 0);
   } catch (e) {
@@ -184,6 +192,7 @@ function stopListening() {
   $('voiceCredit').hidden = true;
   document.body.classList.remove('listening');
   currentListen = null;
+  A.focus = null;
 }
 
 // ---------- masjid card ----------
@@ -230,6 +239,14 @@ async function openMasjid(i: number) {
 function openHow(section?: string) {
   $('howBody').innerHTML = section === 'count' ? countHTML(A) : explainHTML(A);
   $('howPanel').hidden = false;
+  fetch('/data/gap.json').then((r) => r.json()).then((g) => {
+    const el = document.getElementById('gapLine');
+    if (!el) return;
+    const when = new Date(g.minimumAt).toUTCString().replace(':00 GMT', ' UTC');
+    el.textContent = g.zeroMinutes === 0
+      ? `In our map, at every one of the ${(365 * 1440).toLocaleString()} minutes of ${g.year}, at least ${g.minimumCount} mapped masjids enter a calculated prayer time (within a ${g.windowMin}-minute window). The quietest minute is ${when}. That is what “endless” means here: a measurement of calculated times on mapped masjids, not of adhāns heard.`
+      : `In our map, ${g.zeroMinutes.toLocaleString()} minutes of ${g.year} have no mapped masjid entering a calculated prayer time.`;
+  }).catch(() => {});
   if (section === 'credits') $('howBody').querySelector('#credits')?.scrollIntoView();
 }
 
@@ -238,6 +255,8 @@ export function initUI(app: any) {
   A = app;
   import('../main.ts').then((m) => (main = m));
 
+  applyLang(lang);
+  $('langBtn').onclick = () => { applyLang(lang === 'ar' ? 'en' : 'ar'); A.listener.onState(A.listener.playing); $('tickerList').dataset.key = ''; };
   $('openingListen').onclick = () => { ui.endOpening(); startListening(); };
   $('openingEnter').onclick = () => ui.endOpening();
   setTimeout(() => { if (!ui.openingDone && clock.live) ui.endOpening(); }, 12000);
@@ -245,7 +264,7 @@ export function initUI(app: any) {
   $('listenBtn').onclick = () => (A.listener.playing ? stopListening() : startListening());
   A.listener.onState = (p: boolean) => {
     $('listenBtn').classList.toggle('playing', p);
-    $('listenText').textContent = p ? 'Stop' : 'Listen';
+    $('listenText').textContent = p ? tr().stop : tr().listen;
   };
   A.listener.onEnd = () => {
     $('capTranslit').textContent = '';
@@ -274,6 +293,11 @@ export function initUI(app: any) {
     toggle('coverageToggle', (on) => (A.globe.uCoverage.value = on ? 1 : 0), false);
   });
   $('howToggle').onclick = () => openHow();
+  $('shareBtn').onclick = async () => {
+    const b = $('shareBtn');
+    b.textContent = 'Preparing…';
+    try { await (await import('./share.ts')).shareMoment(A); } finally { b.textContent = 'Share this moment'; }
+  };
   $('howCount').onclick = () => openHow('count');
   $('howClose').onclick = () => ($('howPanel').hidden = true);
   $('masjidClose').onclick = () => ($('masjidCard').hidden = true);

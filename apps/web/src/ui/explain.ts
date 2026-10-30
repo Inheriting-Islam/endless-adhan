@@ -18,6 +18,8 @@ export function explainHTML(A: any) {
   <h4>The adhān</h4>
   <p>The adhān is the call to prayer. It declares that God is the Greatest, bears witness that there is no god but God and that Muḥammad is His Messenger, and calls people to prayer and to success. Before dawn it adds: “Prayer is better than sleep.”</p>
   <p class="review">Explanatory wording pending scholarly review.</p>
+  <h4>Is it really endless?</h4>
+  <p id="gapLine">We checked every minute of 2027 against the map.</p>
   <h4>Gaps on the map</h4>
   <p>Some places look empty because they’re thinly mapped in OpenStreetMap, not because there are no Muslims there. Turn on <em>Coverage</em> to see this. You can add a missing masjid on openstreetmap.org; it will appear here after our next data refresh.</p>
   <h4 id="credits">Credits and data</h4>

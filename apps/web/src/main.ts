@@ -38,6 +38,7 @@ export const app = {
   cities: [] as CityRow[],
   home: null as null | { name: string; cc: string; country: string; lat: number; lon: number; tz: string },
   listener: new Listener(),
+  focus: null as null | { idx: number; prayer: number },
   fieldDay: -1,
   schedDay: -1,
   schedBusy: false,
@@ -56,8 +57,9 @@ async function boot() {
   if (at && !Number.isNaN(Date.parse(at))) clock.set(Date.parse(at));
   const ll = q.get('ll')?.split(',').map(Number);
   if (ll && ll.length >= 2 && ll.every(Number.isFinite)) globe.lookAt(ll[0]!, ll[1]!, ll[2] ?? 4.2);
-  else globe.lookAt(20, guessHomeLon() + 20, 4.4);
-  if (q.has('skip')) ui.skipOpening();
+  else globe.lookAt(20, guessHomeLon() + 20, innerWidth < innerHeight ? 6.2 : 4.4);
+  if (q.has('skip') || q.has('screen')) ui.skipOpening();
+  if (q.has('screen')) import('./ui/screen.ts').then((m) => m.startScreen(app, q));
 
   const [grid, masjids, cities, tzCities] = await Promise.all([
     fetch('/data/profile-grid.bin').then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
@@ -129,8 +131,13 @@ function tick() {
   ui.setTicker(recent.map((e) => ({ ...e, c: app.cities[e.city]! })));
   ui.setNext(nextPrayerForHome());
   // Qibla lines from a sample of masjids entering now.
-  const pts = live.enteringPoints(nowMin, 60);
-  app.qibla?.setSources(pts.slice(0, 260).map((p) => [masjids.lat[p.idx]!, masjids.lon[p.idx]!, p.prayer] as [number, number, number]));
+  if (app.focus) {
+    // While a voice plays, show only that masjid's direction to the qibla.
+    app.qibla?.setSources([[masjids.lat[app.focus.idx]!, masjids.lon[app.focus.idx]!, app.focus.prayer]]);
+  } else {
+    const pts = live.enteringPoints(nowMin, 60);
+    app.qibla?.setSources(pts.slice(0, 260).map((p) => [masjids.lat[p.idx]!, masjids.lon[p.idx]!, p.prayer] as [number, number, number]));
+  }
 }
 
 export function nextPrayerForHome() {

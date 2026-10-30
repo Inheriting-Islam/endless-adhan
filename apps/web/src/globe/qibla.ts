@@ -44,13 +44,13 @@ export class QiblaLines {
       const a = toXYZ(lat, lon, 1) as number[];
       const A = new THREE.Vector3(a[0], a[1], a[2]);
       const ang = A.angleTo(B);
-      if (ang < 0.5 * DEG) continue;
+      if (ang < 0.5 * DEG || ang > 178 * DEG) continue; // near-antipodal: direction is ill-defined
       const c = this.colors[prayer] ?? this.colors[1]!;
       const lift = Math.min(0.035, ang * 0.025);
       for (let s = 0; s < SEG; s++) {
         for (const [k, out] of [[s, p0], [s + 1, p1]] as const) {
           const t = k / SEG;
-          slerp(A, B, ang, t, out);
+          slerp(A, B, ang, t, out).normalize();
           out.multiplyScalar(1.002 + Math.sin(Math.PI * t) * lift);
         }
         this.pos.set([p0.x, p0.y, p0.z, p1.x, p1.y, p1.z], v * 3);
@@ -67,7 +67,7 @@ export class QiblaLines {
 
   update(cameraDist: number) {
     // Fade out close to the ground, where arcs would clutter the view.
-    this.uOpacity.value = Math.min(0.6, Math.max(0, (cameraDist - 1.25) * 0.5));
+    this.uOpacity.value = Math.min(0.6, Math.max(0.12, (cameraDist - 1.6) * 0.35));
   }
 }
 

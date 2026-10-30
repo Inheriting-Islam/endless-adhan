@@ -1,0 +1,82 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// Wall-screen mode for a masjid foyer: ?screen&m=<index> or ?screen&lat=..&lon=..&name=..
+// Silent by default, calm animation, readable across a room. Reloads only on a detected fault (07).
+import { clock } from '../clock.ts';
+import { computeDay } from '@schedule/engine.ts';
+import { PROFILE_LIST, profileIndexForCountry } from '@schedule/profiles.ts';
+import { distanceKm } from '../geo.ts';
+
+const DAY = 86_400_000;
+const NAMES = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+export async function startScreen(A: any, q: URLSearchParams) {
+  document.body.classList.add('screen-mode');
+  const panel = document.createElement('section');
+  panel.className = 'screen-panel';
+  panel.innerHTML = `<div class="sc-count" id="scCount">—</div><div class="sc-rule"></div><ol class="sc-times" id="scTimes"></ol><div class="sc-name" id="scName"></div>`;
+  document.body.appendChild(panel);
+
+  for (let k = 0; k < 200 && !A.masjids; k++) await new Promise((r) => setTimeout(r, 100));
+  let lat = +(q.get('lat') ?? NaN), lon = +(q.get('lon') ?? NaN), name = q.get('name') ?? '', profile = -1;
+  const m = q.get('m');
+  if (m !== null && A.masjids && +m >= 0 && +m < A.masjids.n) {
+    const i = +m;
+    lat = A.masjids.lat[i]; lon = A.masjids.lon[i]; profile = A.masjids.profile[i];
+    if (!name) {
+      const rows = await fetch(`/data/meta/${Math.floor(i / 4096)}.json`).then((r) => r.json()).catch(() => []);
+      name = rows[i % 4096]?.[0] || 'Your masjid';
+    }
+  }
+  if (!Number.isFinite(lat)) { lat = A.home?.lat ?? 21.42; lon = A.home?.lon ?? 39.83; name ||= A.home?.name ?? ''; }
+  let city: any = null, bd = Infinity;
+  for (const c of A.cities) { if (Math.abs(c.lat - lat) > 5) continue; const d = distanceKm(lat, lon, c.lat, c.lon); if (d < bd) { bd = d; city = c; } }
+  const tz = q.get('tz') ?? city?.tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const prof = PROFILE_LIST[profile >= 0 ? profile : profileIndexForCountry(city?.cc)]!;
+  document.getElementById('scName')!.textContent = name || (city ? city.name : '');
+  A.globe.lookAt(lat, lon, 3.4);
+  // Shift the globe to the right half so the panel never covers the masjid's region.
+  const shift = () => { const w = innerWidth, h = innerHeight; A.globe.camera.setViewOffset(w, h, -w * 0.24, 0, w, h); };
+  shift();
+  addEventListener('resize', shift);
+  A.globe.controls.enabled = false;
+  A.qibla?.setEnabled(false);
+  const motion = q.get('motion') ?? 'gentle';
+  if (motion !== 'still') {
+    // A slow sway around the masjid's region; it never wanders off.
+    const base = A.globe.camera.position.clone();
+    const t0 = performance.now();
+    A.globe.addFrameHook(() => {
+      const t = (performance.now() - t0) / 1000;
+      const amp = motion === 'full' ? 0.22 : 0.08;
+      A.globe.camera.position.copy(base).applyAxisAngle(new (base.constructor as any)(0, 1, 0), Math.sin(t / 90) * amp);
+      A.globe.camera.lookAt(0, 0, 0);
+    });
+  }
+
+  const fmt = (ms: number) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz }).format(ms);
+  const tick = () => {
+    const now = clock.now();
+    const day = Math.floor(now / DAY) * DAY;
+    const evs: [string, number][] = [];
+    for (const d of [0, 1]) {
+      const t = computeDay(lat, lon, day + d * DAY, prof);
+      [t.fajr, t.sunrise, t.dhuhr, t.asr, t.maghrib, t.isha].forEach((ms, k) => evs.push([NAMES[k]!, ms]));
+    }
+    const today = evs.slice(0, 6);
+    const next = evs.find(([n, ms]) => n !== 'Sunrise' && ms > now);
+    if (next) {
+      const s = Math.max(0, Math.floor((next[1] - now) / 1000));
+      const h = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+      document.getElementById('scCount')!.textContent = `${next[0]} in ${h ? `${h}:${String(mm).padStart(2, '0')}` : mm}:${String(ss).padStart(2, '0')}`;
+    }
+    document.getElementById('scTimes')!.innerHTML = today.filter(([n]) => n !== 'Sunrise')
+      .map(([n, ms]) => `<li class="${next && n === next[0] && ms === next[1] ? 'next' : ''}"><span>${n}</span><span>${fmt(ms)}</span></li>`).join('');
+  };
+  tick();
+  setInterval(tick, 1000);
+
+  // Fault watchdog: reload only if frames stop or the GPU device is lost.
+  let lastFrame = performance.now();
+  A.globe.addFrameHook(() => (lastFrame = performance.now()));
+  setInterval(() => { if (performance.now() - lastFrame > 30_000 && document.visibilityState === 'visible') location.reload(); }, 10_000);
+}

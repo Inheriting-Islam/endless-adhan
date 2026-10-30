@@ -158,18 +158,67 @@ body.listening .counter { opacity: 0; pointer-events: none; }
 .status a { color: inherit; }
 
 @media (max-width: 760px) {
-  .ticker { top: auto; bottom: 230px; width: calc(100vw - 2 * var(--gutter)); max-height: 128px; overflow: hidden; }
+  .wordmark { font-size: 12px; letter-spacing: 0.22em; top: 14px; }
+  .next { top: 10px; right: 10px; padding: 8px 12px; min-width: 0; }
+  .next .eyebrow { font-size: 10px; }
+  .next-main { font-size: 15px; margin: 2px 0 0; }
+  .next-place { font-size: 11px; }
+  .viewing-bar { top: 78px; left: 16px; right: 16px; transform: none; font-size: 11px; border-radius: 12px; padding: 6px 10px; justify-content: space-between; }
+  .toggles { top: auto; bottom: 312px; left: 0; right: 0; flex-direction: row; align-items: center; overflow-x: auto; padding: 0 16px; flex-wrap: nowrap; scrollbar-width: none; }
+  .toggles::-webkit-scrollbar { display: none; }
+  .chip { white-space: nowrap; flex: none; font-size: 12px; padding: 6px 12px; }
+  .ticker { top: auto; bottom: 200px; left: 16px; right: 16px; width: auto; padding: 8px 0 2px; }
+  .ticker h2 { display: none; }
+  .ticker li { padding: 7px 14px; font-size: 13px; }
   .ticker li:nth-child(n+3) { display: none; }
-  .ticker h2 { font-size: 16px; }
-  .next { top: 56px; }
-  .counter { bottom: 104px; }
-  .timeline { gap: 6px; padding: 8px; bottom: 16px; }
+  .counter { bottom: 112px; }
+  .counter-num { font-size: 52px; }
+  .counter-label { font-size: 13px; margin-top: 4px; }
+  .counter .link-btn { display: none; }
+  .timeline { gap: 6px; padding: 6px 8px; bottom: 12px; width: calc(100vw - 32px); }
+  .tl-btn { padding: 5px 8px; font-size: 12px; }
   .tl-speed { display: none; }
-  .listen { bottom: 70px; right: 50%; transform: translateX(50%); display: none; }
-  .toggles { top: auto; bottom: 380px; flex-direction: row; right: var(--gutter); }
-  .wordmark { font-size: 14px; letter-spacing: 0.24em; }
-  .masjid { top: auto; bottom: 16px; transform: none; right: 50%; transform: translateX(50%); max-height: 70vh; overflow: auto; }
+  .tl-label { top: 20px; font-size: 11px; }
+  .listen { bottom: 66px; right: 16px; padding: 8px 16px; font-size: 14px; }
+  body.listening .ticker { display: none; }
+  .caption { bottom: 120px; }
+  .caption canvas { height: 32px; }
+  .cap-translit { font-size: 20px; }
+  .credit { bottom: auto; top: 120px; left: 16px; right: 16px; max-width: none; font-size: 12px; padding: 8px 12px; }
+  .masjid { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; transform: none; max-height: 72vh; overflow: auto; }
+  .how { left: 12px; right: 12px; width: auto; top: 12px; bottom: 12px; }
+  .status { display: none; }
+  .opening { padding-top: 12vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Wall-screen mode (masjid foyer) */
+body.screen-mode .wordmark, body.screen-mode .ticker, body.screen-mode .next, body.screen-mode .counter,
+body.screen-mode .timeline, body.screen-mode .listen, body.screen-mode .toggles, body.screen-mode .viewing-bar,
+body.screen-mode .status, body.screen-mode .opening { display: none !important; }
+body.screen-mode { cursor: none; }
+.screen-panel {
+  position: fixed; left: 4vw; top: 50%; transform: translateY(-50%); width: min(44vw, 720px); z-index: 10;
+  background: rgba(10, 13, 20, 0.72); border: 1px solid var(--line); border-radius: 22px; padding: 4vh 3vw;
+  backdrop-filter: blur(16px);
+}
+.sc-count { font-family: var(--serif); font-size: clamp(48px, 6.4vw, 120px); line-height: 1; font-variant-numeric: tabular-nums; }
+.sc-rule { width: 56px; height: 3px; background: var(--gold); margin: 3vh 0 2vh; border-radius: 2px; }
+.sc-times { list-style: none; margin: 0; padding: 0; }
+.sc-times li { display: flex; justify-content: space-between; font-size: clamp(22px, 2.6vw, 48px); padding: 1.4vh 1vw; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.sc-times li.next { background: rgba(138, 125, 255, 0.18); border: 1px solid rgba(138,125,255,0.6); border-radius: 12px; }
+.sc-name { margin-top: 3vh; color: var(--gold-soft); font-size: clamp(16px, 1.5vw, 26px); letter-spacing: 0.08em; }
+
+/* Arabic (RTL) */
+html[dir="rtl"] body { font-family: 'Noto Naskh Arabic', 'Amiri', var(--sans); }
+html[dir="rtl"] .wordmark { left: auto; right: var(--gutter); letter-spacing: 0; font-family: 'Amiri', var(--serif); font-size: 24px; }
+html[dir="rtl"] .ticker { left: auto; right: var(--gutter); }
+html[dir="rtl"] .next { right: auto; left: var(--gutter); }
+html[dir="rtl"] .toggles { right: auto; left: var(--gutter); align-items: flex-start; }
+html[dir="rtl"] .listen { right: auto; left: var(--gutter); }
+html[dir="rtl"] .masjid, html[dir="rtl"] .how { right: auto; left: var(--gutter); }
+html[dir="rtl"] .credit { left: auto; right: var(--gutter); }
+html[dir="rtl"] .close { right: auto; left: 12px; }
+html[dir="rtl"] .opening-line, html[dir="rtl"] .counter-num { font-family: 'Amiri', var(--serif); }

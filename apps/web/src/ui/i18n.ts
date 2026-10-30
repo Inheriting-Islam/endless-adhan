@@ -1,0 +1,72 @@
+// Interface strings. English and Arabic at launch (02 §12); more languages in Release 2.
+// Arabic wording pending native review.
+
+export type Lang = 'en' | 'ar';
+
+const S = {
+  en: {
+    wordmark: 'The Endless Adhān',
+    opening: 'Right now, somewhere on Earth, a prayer time is beginning.',
+    listen: 'Listen', stop: 'Stop', enter: 'Enter without sound',
+    now: 'Now', next: 'Your next prayer',
+    counter: 'mapped masjids entering their calculated prayer time now',
+    howCount: 'How we count', qibla: 'Qibla', coverage: 'Coverage', how: 'What am I looking at?', share: 'Share this moment',
+    lang: 'العربية', returnNow: 'Return to now', waiting: 'Waiting for the next prayer time…',
+    listenHere: 'Listen here', orbit: 'Back to orbit',
+    sample: 'Sample voice, not this masjid’s own muezzin', own: 'This masjid’s muezzin',
+    began: (p: string) => `Calculated ${p} began`, inTime: (p: string, h: number, m: number) => `${p} in ${h ? `${h}h ` : ''}${m}m`,
+    prayers: ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'],
+  },
+  ar: {
+    wordmark: 'الأذان الذي لا ينقطع',
+    opening: 'في هذه اللحظة، يدخل وقتُ صلاةٍ في مكانٍ ما على الأرض.',
+    listen: 'استمع', stop: 'إيقاف', enter: 'الدخول دون صوت',
+    now: 'الآن', next: 'صلاتك القادمة',
+    counter: 'عددُ المساجد على الخريطة التي يدخل وقتُ صلاتها المحسوب الآن',
+    howCount: 'كيف نعدّ', qibla: 'القبلة', coverage: 'التغطية', how: 'ما الذي أراه؟', share: 'شارك هذه اللحظة',
+    lang: 'English', returnNow: 'العودة إلى الآن', waiting: 'في انتظار دخول وقت الصلاة التالية…',
+    listenHere: 'استمع هنا', orbit: 'العودة إلى المدار',
+    sample: 'صوتٌ نموذجي، وليس مؤذّنَ هذا المسجد', own: 'مؤذّن هذا المسجد',
+    began: (p: string) => `دخل وقتُ ${p} المحسوب`, inTime: (p: string, h: number, m: number) => `${p} بعد ${h ? `${h} س ` : ''}${m} د`,
+    prayers: ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'],
+  },
+};
+
+export let lang: Lang = (() => {
+  try {
+    const saved = localStorage.getItem('ea.lang');
+    if (saved === 'ar' || saved === 'en') return saved;
+  } catch { /* storage unavailable */ }
+  return navigator.language?.startsWith('ar') ? 'ar' : 'en';
+})();
+
+export const t = () => S[lang];
+export const pn = (p: number) => S[lang].prayers[p] ?? '';
+export const num = (n: number) => n.toLocaleString(lang === 'ar' ? 'ar-u-nu-arab' : undefined);
+
+const STATIC: [string, keyof typeof S.en][] = [
+  ['wordmark', 'wordmark'], ['howCount', 'howCount'], ['qiblaToggle', 'qibla'], ['coverageToggle', 'coverage'],
+  ['howToggle', 'how'], ['shareBtn', 'share'], ['langBtn', 'lang'], ['returnNow', 'returnNow'], ['openingEnter', 'enter'],
+  ['mListen', 'listenHere'], ['mOrbit', 'orbit'], ['counterLabel', 'counter'],
+];
+
+export function applyLang(l: Lang) {
+  lang = l;
+  try { localStorage.setItem('ea.lang', l); } catch { /* */ }
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  for (const [id, k] of STATIC) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = S[l][k] as string;
+  }
+  document.getElementById('langBtn')!.lang = l === 'ar' ? 'en' : 'ar';
+  const line = document.querySelector('.opening-line');
+  if (line) line.textContent = S[l].opening;
+  const ol = document.querySelector('#openingListen span');
+  if (ol) ol.textContent = S[l].listen;
+  const h2 = document.querySelector('#ticker h2');
+  if (h2) h2.textContent = S[l].now;
+  const eb = document.querySelector('#nextCard .eyebrow');
+  if (eb) eb.textContent = S[l].next;
+  document.title = l === 'ar' ? 'الأذان الذي لا ينقطع' : 'The Endless Adhān';
+}
