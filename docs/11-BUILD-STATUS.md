@@ -63,7 +63,7 @@ Still open from the review: Google's official logo asset in the dive; the poster
 
 ## Not yet done
 
-1. **Authority timetables** (JAKIM, MUIS, Diyanet, Habous, Algeria, London): profiles are formula presets for now, labelled as such on every card.
+1. **Authority timetables:** ✅ JAKIM (60 zones), MUIS, Habous (190 cities), London Unified → 11,094 masjids on official times (cards say so). Coverage: JAKIM/MUIS/Habous to end 2026 (re-run `npm run timetables` when they publish 2027); London all of 2027. **Blocked:** Diyanet (API registration), Algeria (site down). Preset error found: London Fajr was up to 62 min off. Permissions needed (09 D10). Report: `pipeline/out/timetable-vs-formula.md`.
 2. **Recordings:** the voice is a CC0 development placeholder, labelled as one. Needs Hamza's recording, then commissioned voices.
 3. **Clouds:** none yet (the SatCORPS pipeline is planned for a GitHub Action).
 4. **Dive testing** with a real key; per-landmark coverage audit.

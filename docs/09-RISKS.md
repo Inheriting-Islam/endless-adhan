@@ -35,3 +35,6 @@ Revised after the Codex review.
 | D7 | **Release plan**: (a) two releases, Ramadan + ʿArafah (recommended), or (b) everything at once, launching around ʿArafah (May 2027) and skipping a Ramadan launch | (a): Ramadan is the strongest launch moment, and Release 1 is already the complete experience |
 | D8 | **Shīʿa adhān and practice** | Support it properly: an approved caption variant, the right profile (not just Tehran), combined-prayer scheduling where a masjid says so. Only where a masjid is tagged or claimed as such; never inferred |
 | D9 | **Wall-screen audio** | Silent by default; masjids may switch on Listen at their own choice |
+
+| D10 | **Timetable permissions** (31 Oct 2026). Ingested: JAKIM (no stated licence, "Hak Cipta Terpelihara"), Habous (© only), London Unified Prayer Timetable (londonsalahtimes.com, no licence) — all need a written OK before public launch; MUIS is Singapore Open Data Licence (attribution only, fine). Blocked: Diyanet (needs a registered API account), Algeria (site unreachable) | Hamza sends three short permission emails (I can draft them); register for the Diyanet API. Until permission arrives, launch can fall back to the formula for those countries with a single flag |
+| D11 | **EUMETSAT cloud imagery terms** | Confirm reuse terms with EUMETSAT before launch; otherwise switch clouds off (one flag) |
