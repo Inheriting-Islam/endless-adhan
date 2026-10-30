@@ -10,6 +10,7 @@ import { politeGet, hhmm, writeTimetable, ROOT, RAW, readPlaces } from './common
 import { ensureGazetteer } from './gazetteer.mjs';
 import { FROM } from './jakim.mjs';
 import { loadCountries, countryIndexAt } from '../geo.mjs';
+import { computeDay } from '../../packages/schedule/src/engine.ts';
 
 const URL_OF = (ym) => `https://www.habous.gov.ma/data/horaires-${ym}.json`;
 const TERMS = 'habous.gov.ma: footer "© Royaume du Maroc — Ministère des Habous et des Affaires Islamiques"; no reuse terms published and no '
@@ -88,6 +89,31 @@ export async function run() {
     if (!pt && !['سبتة', 'مليلية'].includes(name)) ungeocoded.push(name);
     zones.push({ id, name, lat: pt ? pt[0] : NaN, lon: pt ? pt[1] : NaN });
   }
+  // Longitude check: the ministry's Dhuhr carries a constant safety margin, so Dhuhr − formula Dhuhr is the same
+  // everywhere (≈ +5 min). A city whose difference strays > 2 min from the national median was geocoded to the wrong
+  // place (1 min ≈ 25 km of longitude): drop its point rather than misassign masjids.
+  const dz = [];
+  for (const z of zones) {
+    if (!Number.isFinite(z.lat)) continue;
+    const ds = [];
+    for (const [d, t] of zoneDays.get(z.id)) {
+      if (t[2] < 0) continue;
+      const day = Date.parse(d + 'T00:00:00Z');
+      ds.push(t[2] - (computeDay(z.lat, z.lon, day, 'morocco').dhuhr - day) / 60_000);
+    }
+    z.dDhuhr = ds.reduce((a, b) => a + b, 0) / ds.length;
+    dz.push(z.dDhuhr);
+  }
+  dz.sort((a, b) => a - b);
+  const median = dz[dz.length >> 1];
+  const rejected = [];
+  for (const z of zones) {
+    if (Number.isFinite(z.lat) && Math.abs(z.dDhuhr - median) > 2) {
+      rejected.push(`${z.name} (${(z.dDhuhr - median).toFixed(1)} min)`);
+      z.lat = NaN; z.lon = NaN;
+    }
+  }
+  console.log(`habous: Dhuhr margin median ${median.toFixed(2)} min; rejected geocodes: ${rejected.join('، ') || 'none'}`);
   // The ministry states the offset of its times ("GMT (UTC+0), heure légale du Maroc depuis le 20/09/2026"). Morocco
   // left the UTC+1 regime on 20 Sept 2026 and ICU/tzdata builds older than that still put Africa/Casablanca at +1,
   // so we convert with the declared fixed offset rather than the IANA zone.

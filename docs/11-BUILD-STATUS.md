@@ -1,6 +1,6 @@
 # 11 · Build status
 
-Last updated: 31 October 2026, after the first all-night build session.
+Last updated: 31 October 2026 (night session, second half).
 
 ## Run it
 
@@ -43,6 +43,23 @@ Optional: `VITE_GOOGLE_MAPS_KEY=…` enables the street-level dive for landmark 
 | Accessibility | ◐ | Live region every 30 s, keyboard focus, reduced motion. Full audit pending |
 | Hosting | ◐ | Cloudflare Pages config, `/api/now` function, cache headers. **Not deployed** |
 | Bundle | ✅ | 268 KB gzipped main, 122 KB dive (lazy), 23 KB worker |
+
+## Added in the second half of the night
+
+| Area | State | Notes |
+|---|---|---|
+| Live clouds | ✅ | EUMETSAT geostationary IR mosaic (global, 3-hourly) via `pipeline/fetch_clouds.sh`; fades out away from observation time. **EUMETSAT reuse terms still to confirm** |
+| Pulse of the ummah | ✅ | 24 h stacked chart of entries in the timeline |
+| Band labels + opening choreography | ✅ | |
+| A day of prayer | ✅ | Downloadable poster of every calculated entry in a UTC day |
+| Stable masjid IDs | ✅ | `pipeline/state/masjid-ids.tsv` (commit it); wall screens use `?screen&id=` |
+| Voice tool | ✅ | `node pipeline/add_voice.mjs file --id … --credit "…" [--fajr] [--masjid-id N]` |
+| Search | ✅ | City or landmark → every masjid in that city (keyboard and screen-reader access) |
+| Real coverage layer | ✅ | Gold = mapped density, slate = land with none mapped; every tier draws all 292k points |
+| Codex code review | ✅ fixed | 20 findings (`research/codex-code-review.md`); all P1s and most P2s fixed: shared schedule with Ramadan/local-date/polar notes, distinct-masjid counter, IANA zone per masjid from boundary polygons, build-pinned data URLs, hardened QLever fetch, valid ODbL CSV published at `/data/odbl/`, safe voice tool, server clock sync, coalesced worker jobs, stale-card tokens, dive exit, focus management |
+| Gap analysis | ✅ re-run | Same Ramadan rules as live: still 0 empty minutes in 2027 (minimum 3) |
+
+Still open from the review: Google's official logo asset in the dive; the poster renders on the main thread (smaller on phones); EUMETSAT terms.
 
 ## Not yet done
 

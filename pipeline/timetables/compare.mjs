@@ -80,17 +80,20 @@ for (const [a, cfg] of Object.entries(CITIES)) {
   // Every zone at its own reference point (where it has one)
   const unplaced = new Set(doc.unplaced ?? []);
   const every = [];
-  const outliers = [];
+  const perZone = [];
   doc.zones.forEach((zz, z) => {
     if (unplaced.has(zz.id) || (!zz.lat && !zz.lon)) return;
     const rows = diffs(doc, z, zz.lat, zz.lon, profile);
     every.push(...rows);
-    const s = stats(rows);
-    if (s[2].n && s[2].sumAbs / s[2].n > 4) outliers.push(`${zz.id} ${zz.name} (Dhuhr mean |Δ| ${(s[2].sumAbs / s[2].n).toFixed(1)})`);
+    const s = stats(rows)[2];
+    if (s.n) perZone.push([zz, s.sum / s.n]);
   });
+  // Dhuhr is a longitude check: flag zones whose mean Dhuhr Δ strays > 2 min from the authority's median Δ.
+  const med = perZone.map((p) => p[1]).sort((a, b) => a - b)[perZone.length >> 1];
+  const outliers = perZone.filter(([, d]) => Math.abs(d - med) > 2).map(([zz, d]) => `${zz.id} ${zz.name} (${(d - med) >= 0 ? '+' : ''}${(d - med).toFixed(1)} min)`);
   if (doc.zones.length > 1) md.push(`| **all ${every.length ? doc.zones.length - unplaced.size : 0} zones** (reference points) | | ${stats(every).map(fmt).join(' | ')} |`);
   md.push('');
-  if (outliers.length) md.push(`Zones whose reference point's Dhuhr differs by > 4 min on average (reference point far from where the authority computes the zone, or a geocoding error): ${outliers.join('; ')}.`, '');
+  if (outliers.length) md.push(`Zones whose reference-point Dhuhr Δ strays > 2 min from the authority median (${med.toFixed(1)}): the reference point is far from where the authority computes the zone. Masjids are still assigned by district/zone; this only affects the "all zones" row: ${outliers.join('; ')}.`, '');
   const s = stats(all);
   summary.push(`| ${doc.label ?? a} | ${profile} | ${s.map(fmt).join(' | ')} |`);
 }
