@@ -102,6 +102,7 @@ async function boot() {
   app.qibla = new QiblaLines(globe.scene);
   app.landmarks = new Landmarks(landmarks, globe.camera, globe.renderer.domElement);
   app.landmarks.onPick = (l) => ui.openLandmark(l);
+  ui.initSearch();
 
   await ask({ kind: 'loadMasjids', data: { lat: masjids.lat, lon: masjids.lon, profile: masjids.profile, city: masjids.city, nCities: masjids.nCities } });
 

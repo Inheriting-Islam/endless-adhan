@@ -127,6 +127,10 @@ export const ui = {
 
   openLandmark(l: any) { ui.endOpening(); openMasjid(l.idx, l); },
 
+  initSearch() {
+    import('./search.ts').then((m) => m.initSearch(A, (i, lm) => { ui.endOpening(); openMasjid(i, lm); }, (la, lo, d) => main.flyTo(la, lo, d)));
+  },
+
   /** Draw 24 h of entries (stacked by prayer) centred on the displayed time. */
   drawPulse(live: any, nowMin: number) {
     const cv = $<HTMLCanvasElement>('pulse');
