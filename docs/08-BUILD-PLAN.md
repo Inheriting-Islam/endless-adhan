@@ -1,96 +1,97 @@
 # 08 · Build plan
 
-The full product, built in one go, with a public launch before Ramadan 1448 (which starts around 8 February 2027 **[verify]**). The work is ordered so the hardest, riskiest parts are proven first, and every milestone ends with something that runs.
+Revised after the Codex review. **The scope stays complete** (everything in 01–07 gets built). What changed is the honesty about time and the order of work:
 
-Capacity assumption: Hamza ~15–20 h/week of his Inheriting Islam time on this (review, decisions, recordings, outreach), with Claude doing most of the engineering. Recording collection and scholar review start in week 1 because they have the longest lead time and don't depend on code.
+- Codex estimates the full scope at **22–36 focused engineering weeks** with AI assistance. 14 weeks for everything isn't credible.
+- So the full product ships in **two public releases on one continuous build**, each timed to a natural launch moment:
+  - **Release 1, "Ramadan" (~28 Jan 2027):** the complete viewing and listening experience, with masjids onboarded by hand.
+  - **Release 2, "ʿArafah" (by ~1 Dhū al-Ḥijjah 1448, about 7 May 2027 — expected date):** the complete community platform, all 8 languages, presence, phone qibla mode, embeds.
+- The riskiest integrations are proven in the **first 10 days**, before any polish.
 
-## Workstreams
+Ramadan 1448 is expected to begin on **8 February 2027** (Diyanet calendar; local decisions may differ by a day).
 
-| # | Workstream | Owner | Depends on |
+## Week 1–2 spikes (2–13 Nov 2026): prove or cut
+
+Each spike ends with a yes/no and a short note in `spikes/`.
+
+| # | Spike | Pass condition | If it fails |
 |---|---|---|---|
-| A | Prayer engine (reference, WGSL, worker, tests, gap analysis) | Claude | — |
-| B | Data pipeline (OSM masjids, countries, time zones, cities, tiles) | Claude | — |
-| C | Globe renderer (Earth, atmosphere, clouds, bands, points, post) | Claude | A, B formats |
-| D | Dive (3D tiles, imagery fallback, camera paths, featured masjids) | Claude | C |
-| E | Audio (engine, mixer, captions, timing tool) | Claude | A |
-| F | Recordings (starter library, releases, phrase timings) | Hamza (+Khadija) | E's timing tool for the last step |
-| G | Backend (Workers, D1, R2, Durable Objects presence, cards, cron) | Claude | — |
-| H | Community (claims, uploads, moderation, wall screens, embeds) | Claude; Hamza moderates | G |
-| I | Content (explain layer, translations ×8, copy, scholar review) | Hamza + translators + scholar | — |
-| J | Launch (domain, press kit, launch film, outreach, masjid onboarding) | Hamza | Everything |
+| S1 | One real Google dive: Masjid al-Ḥarām and one masjid in Tétouan, on 3DTilesRendererJS, separate canvas, cross-fade | Lands sharp, no jitter, < $ budget per dive, root session reuse works. Coverage audit of all 15 proposed destinations | Dive stops at regional altitude + photo card |
+| S2 | Globe on `WebGPURenderer` + WebGL2 fallback: day/night, atmosphere, 1M points from real data | 60 fps M1, 30 fps mid Android, device-loss recovery | Drop to fewer points + aggregation |
+| S3 | Safari/iOS audio: streaming, gain fades, 3D panning, interruptions | Fades work on iOS 18/26 Safari | AAC path; chorus off on WebKit |
+| S4 | Phone memory and first frame | Low tier < 350 MB GPU, first frame < 3 s on 4G | Smaller textures, 2D-first loading |
+| S5 | Schedule engine: real OSM count, compute time for all points per day in workers | < 2 s for a day on a phone, or precompute in the build | Build-time schedules |
+| S6 | Hard-city timetables: Istanbul (Diyanet), Kuala Lumpur (JAKIM), Singapore (MUIS), Casablanca (Habous), London (ELM), Oslo | Ingest each timetable, match it to ±1 min | Profile marked "formula, may differ" |
+| S7 | Arabic share card (client snapshot + Satori fallback) | Correct shaping and RTL in WhatsApp/X previews | Image-only cards |
 
-## Milestones
+Also in weeks 1–2: count OSM masjids (the Overpass union/intersection query in 05); email Google about the cross-fade terms; set up the Google Cloud project with US billing; start recording outreach; pick the reviewing scholar; start the Nordic/UK/France research for profiles.
 
-### M0 · Foundations (week 1: 2–8 Nov 2026)
-- Repo, CI, Cloudflare projects, the domain decision.
-- Count the OSM masjids (decides point budgets and tile format).
-- Prayer reference implementation + test harness against adhan-js for 500 cities.
-- Start recording outreach (F) and pick the reviewing scholar (I).
-- **Exit:** reference maths passes the cross-check; real masjid count known.
+## Release 1: Ramadan (target ~28 Jan 2027)
 
-### M1 · The live globe (weeks 2–4: 9–29 Nov)
-- Data pipeline producing the global aggregate and tiles.
-- WGSL prayer engine + worker fallback, path-equivalence tests green.
-- Globe: day/night textures, terminator, atmosphere, bands in the surface shader, every masjid point with state, the live counter (GPU reduction), server-time sync.
-- **Gap analysis** for a full year runs in CI.
-- **Exit:** open the page on an M1 laptop and a mid-range Android, and see every OSM masjid lit correctly to the minute, at budget frame rates. Times for the 30 reference cities within ±2 min of their official timetables (or the deviation is explained).
+### M1 · Data and engine (14–29 Nov)
+- Timestamped OSM build: classify active / uncertain (`building=mosque` only) / musallā; reviewable deduplication; stable IDs; ODbL download.
+- Authority profiles with timetable ingestion for the six S6 authorities; country fallbacks.
+- Canonical schedule engine, event index, counter, gap analysis (difference arrays).
+- **2D mode and the low-detail globe working first.**
+- **Exit:** honest counter from canonical data; 2D mode usable on a cheap phone.
 
-### M2 · Sound and story (weeks 5–7: 30 Nov–20 Dec)
-- Audio engine, HRTF mixer, joining by phrase, wave mode, follow mode, captions.
-- Phrase-timing tool; first 20 starter recordings timed.
-- The opening sequence, ticker, your card, scrubber, calendar, qibla lines, clouds (cron), moon, stars, post-processing.
-- Explain layer v1 (English), sent to the scholar.
-- **Exit:** the five moments work end to end except the dive. A 30-minute wave-mode soak test passes.
+### M2 · Read-only alpha, English + Arabic (30 Nov–13 Dec)
+- Full globe tiers, coarse prayer field, points, qibla sample, scrubber, calendar with per-profile Hijri dates.
+- Listen mode, captions, interruption recovery; 6–12 approved recordings; source labels everywhere.
+- Explain layer ("how we know" panel per point: source, status, method, update date; coverage view).
+- **Arabic UI and RTL from this milestone**, not at the end.
+- **Exit:** alpha link shared privately with 10 people; scholar hears the real Listen behaviour.
 
-### M3 · The dive and the world (weeks 8–10: 21 Dec–10 Jan)
-- 3D tiles dive with cost caps; imagery-over-terrain fallback; 15 featured dives tuned.
-- Masjid pages, share cards, URL state for every moment.
-- Presence (Durable Objects), coarse glows and counter.
-- Seasons: Ramadan (iftar and suḥūr waves), last ten nights, ʿArafah, ʿĪd, Jumuʿah.
-- Phone qibla mode. 2D fallback map.
-- **Exit:** feature-complete on desktop and mobile.
+### M3 · The full experience (14–31 Dec)
+- Opening sequence; 3–5 audited dives (more if S1 coverage allows); Journey mode with the commissioned recordings; Relay mode.
+- Share cards: "your sunset, the world's sunset"; the full-day light trail; season comparison.
+- Ramadan presentation (the iftar/Maghrib frontier, labelled as calculated, not as people fasting); last-ten-nights markers on each profile's calendar.
+- Wall-screen mode (silent by default, masjid-controlled animation, one reliability contract: runs ≥ 72 h with no reload, recovers from network loss).
+- Chorus mode built behind a flag, shipped only if approved.
+- **Exit:** feature-complete for Release 1.
 
-### M4 · Community and polish (weeks 11–12: 11–24 Jan)
-- Claims, magic-link logins, iqāmah times, voice uploads, moderation queues, timing tool in admin, wall screens with offline cache, embeds.
-- All 8 languages, RTL pass, accessibility pass, reduced motion.
-- Performance pass against every budget in 03. Wall-screen 72-hour soak.
-- Scholar review comments resolved.
-- Private beta: 20 masjids (Hamza's network, MasjidBuilder, Al-Maun, Tétouan) claim, upload and run screens.
-- **Exit:** every acceptance test below passes.
+### M4 · Freeze and beta (1–27 Jan 2027)
+- **10 Jan: feature freeze.** Full review of copy and listening behaviour.
+- Device matrix (4 reference devices + iOS/Android browsers + a TV stick), network throttling, 72-h kiosk soak.
+- Accessibility pass (it has been designed in since M2).
+- Hand-onboarded masjids: 20 masjids from Hamza's network; their iqāmah times, adhān times and recordings entered by us in an admin form.
+- Launch film: ≤ 30 s of any footage containing Google tiles (Google's promotional-video limit); the longer film uses only our own globe.
+- **Exit:** every Release 1 acceptance test passes.
 
-### M5 · Launch (weeks 13–14: 25 Jan–7 Feb 2027)
-- Launch film (a 60-second screen capture of the five moments with the chorus), press kit, outreach to Muslim media, tech press, and design/WebGPU communities.
-- Masjid onboarding push: email to every masjid in the beta network and MasjidBuilder leads.
-- Launch day: a weekday about 10 days before Ramadan, so it's settled when the iftar wave goes live.
-- **Exit:** public, stable, monitored.
+### Launch (~28 Jan 2027)
+About 10 days before the first expected fast.
 
-### During Ramadan
-- Daily check of counter accuracy, cloud refresh and costs.
-- Feature one masjid's voice per night (social posts with share cards).
-- Score the success targets on 01 at ʿĪd.
+## Release 2: ʿArafah (Feb–early May 2027)
 
-## Acceptance tests (the definition of done)
+Built during and after Ramadan, with the live site as the testbed.
 
-| Area | Test |
-|---|---|
-| Accuracy | 30 reference cities within ±2 min of official timetables (or a documented, explained offset) on 12 sampled days across the year |
-| Accuracy | WGSL = worker = reference to the minute for 1M random points |
-| Honesty | Gap analysis published; the opening copy matches its result |
-| Performance | Every budget in 03 met on the four reference devices: M1 MacBook Pro, a 3-year-old Windows laptop with integrated GPU, iPhone 13, a mid-range Android (e.g. Galaxy A54) |
-| Audio | No altered voice anywhere; joins snap to phrase starts; 30-min soak clean |
-| Dive | Featured dives land on the right building; fallback works where no 3D tiles exist; cost cap trips and degrades gracefully |
-| Privacy | No visitor coordinates or IPs stored; presence shows nothing below 10 per cell |
-| Community | Claim → approve → edit → wall screen → upload → approve → playing on the globe, end to end |
-| Resilience | Wall screen runs 72 h, survives 30 min network loss |
-| Accessibility | Keyboard-only run-through; screen reader announces counter and ticker; reduced motion honoured |
-| i18n | All 8 languages complete; Arabic UI fully RTL; Arabic typesetting checks pass |
-| Licences | Credits page lists every source; ODbL download published; every recording has a release on file |
-| Review | Every fiqh-adjacent text either signed off by the scholar or marked "pending scholarly review" |
+| Milestone | Window | Contents |
+|---|---|---|
+| M5 · Community platform | Feb–Mar | Self-serve claims with proof, magic-link login, masjid editor (method, adhān/iqāmah/Jumuʿah times), voice uploads (≤ 60 MB) → container transcode → human moderation → timing tool; reports; audit log; written inclusion policy live |
+| M6 · Reach | Mar–Apr | Remaining 6 languages (fr, ur, id, tr, ms, bn) with native-speaker QA; presence (DO hibernation, alarms); phone qibla mode; embeds; MasjidBuilder integration |
+| M7 · ʿArafah release | by ~7 May | Day of ʿArafah presentation (calendar-aware), polish, press push #2 |
 
-## What runs in CI
+## Acceptance tests
 
-- Unit + cross-check + path-equivalence tests.
-- Official timetable comparison report (artefact).
-- Gap analysis report (artefact).
-- Bundle-size check against the 350 KB budget.
-- Lighthouse and a headless WebGPU smoke render (screenshot diff of the globe at three fixed instants).
+| Area | Test | Release |
+|---|---|---|
+| Truthfulness | Every counter, label and card names its event type (04); no claim of observed worship anywhere | 1 |
+| Accuracy | 30 reference cities vs. authority timetables, ±1 min for timetable profiles and ±2 min for formula profiles, on the date set in 04 | 1 |
+| Counter | Counts identical across all four quality tiers and the 2D mode | 1 |
+| Versions | A share link replays identically after a data rebuild | 1 |
+| Performance | Tier budgets in 03 met on the reference devices (M1 MacBook Pro, 3-year-old Windows integrated-GPU laptop, iPhone 13, Galaxy A54) | 1 |
+| Audio | No altered voice; Listen and Relay play complete calls; captions follow the playhead; iOS interruption recovery | 1 |
+| Dive | Every listed destination audited for coverage; quota hard-stop degrades gracefully; Google branding shown correctly | 1 |
+| Kiosk | 72 h without reload, survives 30 min offline, silent by default, no Google content cached offline | 1 |
+| i18n | English + Arabic complete, RTL correct (R1); all 8 (R2) | 1 / 2 |
+| Accessibility | Keyboard-only, screen reader, reduced motion | 1 |
+| Licences | Credits per source (Google, OSM, NASA product-by-product, terrain sources); ODbL download; release on file for every recording | 1 |
+| Review | Listening behaviour, calendar transitions and worship-adjacent copy **approved** by the scholar, or the feature is removed. "Pending" isn't a launch gate for these | 1 |
+| Community | Claim → verify → edit → upload → moderate → live, end to end | 2 |
+| Privacy | No IPs or coordinates in our systems; presence ≥ 10 sessions per cell, rounded | 2 |
+
+## CI
+
+- Unit + cross-check (matched settings) + authority timetable report.
+- Gap analysis when data/rules change.
+- Bundle budget, Lighthouse, headless screenshot tests of both renderers at three fixed instants.

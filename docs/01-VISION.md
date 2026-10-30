@@ -7,7 +7,7 @@
 ## Why this, why now
 
 - Muslims now live along every longitude, so the five prayers form bands of time that sweep west around the Earth without stopping. Almost no one has ever *seen* that. Once you see it, you can't forget it.
-- The browser can finally do it properly. WebGPU lets us compute prayer times for hundreds of thousands of masjids on the graphics card every frame. Photoreal 3D map tiles let us fly from orbit to a real street. Web Audio places sound in 3D around the listener.
+- The browser can finally do it properly. WebGPU lets us draw hundreds of thousands of masjids, each lighting up on its own schedule, smoothly in a browser. Photoreal 3D map tiles let us fly from orbit to a real street. Web Audio places sound in 3D around the listener.
 - It is a flagship for Inheriting Islam: one link that shows what the house can build, and that points people to First Adhān, Itqān, the Qur'an classes and MasjidBuilder.
 
 ## Who it's for
@@ -23,21 +23,21 @@
 ## The five moments (the product is built around these)
 
 1. **The opening.** Black, silence, one line of text, then the live Earth fades in with the gold band already moving.
-2. **The count.** "14,212 masjids are calling the adhān right now." A live number, true to the minute.
-3. **The chorus.** One tap and the adhān is around you in 3D: calls already sounding to the west are placed behind you, calls arriving from the east come in ahead of you.
-4. **The dive.** Click any light; fly from orbit to the real building, landing as its adhān begins.
-5. **"With you."** "You and 9,842 masjids are praying Maghrib inside the same hour." Your place in the wave, as a shareable card.
+2. **The count.** "14,212 mapped masjids are entering their calculated prayer time now." A live number, honest about what it counts.
+3. **The journey.** One tap and a named muezzin's complete adhān plays while the camera travels from orbit down to his community, with captions and credit. (A layered chorus is an opt-in mode, shipped only if the reviewing scholar approves it.)
+4. **The dive.** Choose a featured masjid; fly from orbit to the real building in photoreal 3D.
+5. **"Your sunset, the world's sunset."** Your city pulsing on the Maghrib frontier with every mapped masjid sharing that hour, as a shareable card that states its time, method and data date.
 
 If a feature doesn't strengthen one of these five, it waits.
 
 ## Principles that can't bend
 
 1. **Adab before effects.** The adhān is never sped up, pitch-shifted, looped as a background track, or layered with music or sound effects. Time can be compressed; a voice never is. Sound only starts when someone asks for it.
-2. **Honest numbers.** Every count says what it counts ("masjids in OpenStreetMap whose calculated Dhuhr is within the last 4 minutes"). Calculated times are labelled as calculated. The page says plainly: *follow your local masjid for prayer.*
-3. **Honest claims.** We don't say "the adhān has not stopped since Bilāl". That isn't historically true. We say what is true today, and we prove it with our own gap analysis (see 04).
+2. **Honest numbers.** Calculated entry, authority timetable, scheduled adhān, iqāmah and actual activity are different things (04). Every count names which one it shows, and nothing claims that people are actually praying, fasting or calling. The page says plainly: *follow your local masjid for prayer.*
+3. **Honest claims.** We don't say "the adhān has not stopped since Bilāl". That isn't historically true. "Endless" is a poetic title; beside it we state what our gap analysis actually shows (see 04).
 4. **No figurative depiction of people.** Visitors and worshippers are lights, never figures.
 5. **Consent and credit.** Every muezzin voice is uploaded with permission and credited by name and masjid.
-6. **Pending scholarly review.** Any fiqh-adjacent text (calculation choices, what the adhān means, etiquette of listening) is marked "pending scholarly review" until a named scholar signs off, per the house review model.
+6. **Scholarly review is a gate, not a label.** The listening behaviour, calendar transitions and worship-adjacent copy must be approved by a named scholar before launch, or the feature is removed. Secondary explanatory text may carry "pending scholarly review" per the house review model.
 7. **Works for everyone.** It has a 2D fallback, reduced-motion mode, captions for every adhān (Arabic, transliteration, translation), and right-to-left Arabic UI from day one.
 8. **Private by default.** We never show where an individual visitor is. Presence is shown only as coarse areas, with a minimum count before anything is shown.
 
@@ -47,8 +47,8 @@ If a feature doesn't strengthen one of these five, it waits.
 |---|---|---|
 | Visitors | 100k | 1M |
 | Share cards generated | 10k | 150k |
-| Masjids claimed | 200 | 2,000 |
-| Muezzin voices uploaded and approved | 50 | 500 |
+| Masjids onboarded (by hand in Release 1, self-serve from Release 2) | 20 | 100 |
+| Muezzin voices approved | 12 | 40 |
 | Wall screens running | 25 | 300 |
 | Press or notable features | 3 | 10 |
 

@@ -1,8 +1,8 @@
 # The Endless Adhān
 
-A live, photoreal 3D Earth that shows the call to prayer moving around the planet in real time. Every masjid on the map lights up at its own minute. You can hear the adhān as a chorus placed around you in 3D sound, and dive from orbit to street level at any masjid at the moment it calls.
+A live, photoreal 3D Earth that shows the call to prayer moving around the planet in real time. Every mapped masjid lights up as its prayer time begins. You can follow a named muezzin's complete adhān from orbit down to his community, and dive to street level at featured masjids.
 
-It is an Inheriting Islam product (not Musayyir client work). It is free to use. It is planned as one complete build, with the public launch before Ramadan 1448 (early February 2027).
+It is an Inheriting Islam product (not Musayyir client work). It is free to use. It is one complete build, released in two stages: the full viewing and listening experience before Ramadan 1448 (~28 Jan 2027), and the full community platform by Dhū al-Ḥijjah 1448 (~May 2027).
 
 ## Planning documents
 
@@ -23,4 +23,4 @@ Raw research and Codex output go in `research/`.
 
 ## Status
 
-Planning only. No code yet, no domain bought, nothing published.
+Planning only, revised after an independent Codex review (30 Oct 2026). No code yet, no domain bought, nothing published. Next step: the week-1 spikes in 08.

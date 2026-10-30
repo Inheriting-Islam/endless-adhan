@@ -1,112 +1,97 @@
 # 02 · Experience
 
-Everything a visitor can see and do, in the order they meet it.
+Everything a visitor can see and do, in the order they meet it. Revised after the Codex review: honest wording throughout, the direction of travel corrected, one complete voice by default, and no invented adhāns for seasons. **R1** = Release 1 (Ramadan), **R2** = Release 2 (ʿArafah); see 08.
 
-## 1. The opening (first 8 seconds)
+## 1. The opening (R1)
 
-1. Black screen, silent. One line fades in: *"Right now, somewhere on Earth, the adhān is being called."*
-2. The Earth fades in from darkness, already rotating at real speed, in its **true state at this moment**: day/night line, city lights on the night side, recent cloud cover, the moon in its real phase, and an atmospheric glow at the edge.
-3. The five prayer bands draw in as thin glowing arcs, then masjid lights begin to flicker on along the active band.
-4. The live counter appears at the bottom: **"14,212 masjids are calling the adhān right now."**
-5. A single quiet button: **"Listen"** (with a headphones hint). Nothing plays until it is pressed.
+1. Black screen, silent. One line fades in: *"Right now, somewhere on Earth, a prayer time is beginning."* (Final wording follows the gap analysis in 04.)
+2. The Earth fades in at this moment's true geometry: day/night line, sun and moon positions and the moon's phase, city lights on the night side, recent clouds (with their observation time), and the atmosphere's glow.
+3. The prayer frontiers draw in, then masjid lights begin to bloom along them.
+4. The counter appears: **"14,212 mapped masjids are entering their calculated prayer time now."**
+5. One quiet button: **"Listen"**. Nothing plays until it is pressed.
 
-If the device can't run the full globe, the opening is the same but rendered on the 2D map (section 10).
+On devices that can't run the globe, the same opening plays on the 2D map.
 
-## 2. The globe (home view)
+## 2. The globe (R1)
 
-- **Camera:** starts facing the visitor's own longitude (approximate location from the CDN, never stored), slightly tilted so the terminator is visible. Drag to rotate, scroll or pinch to zoom, double-tap to centre on a point.
-- **The bands:** each of the five prayers is a soft band of colour moving west. The leading edge is sharp (the adhān *now*); the trailing glow fades over the prayer's window.
-  - Fajr: pale blue-white. Dhuhr: warm gold. ʿAṣr: amber. Maghrib: deep rose. ʿIshāʾ: indigo.
-  - Colours are tuned so all five stay distinguishable for the common types of colour blindness, and each band also carries its name along the edge.
-- **Masjid lights:** every masjid is a point. When its calculated adhān time arrives it blooms, holds for the length of an adhān (~3–4 min), then settles to a faint ember until the next prayer.
-- **The ticker (left edge):** a calm stream of real events. "Adhān al-Maghrib: Dakar, Senegal." Tapping one flies there.
-- **The counter:** live count of masjids calling now, with a breakdown by prayer on hover.
-- **Your card (top right):** your next prayer, time until it, and "praying this hour with you: 9,842 masjids".
-- **Qibla lines:** a toggle draws faint great-circle lines from active masjids to Makkah. At wide zoom they form a slowly shifting star converging on the Kaʿbah.
-- **Makkah marker:** always subtly lit; clicking it flies to Masjid al-Ḥarām.
+- **Camera:** starts facing the visitor's approximate longitude (from the CDN, not stored), tilted so the terminator shows.
+- **Prayer frontiers:** five soft bands, drawn from a coarse time field built from each region's authority profile. They are **labelled illustrative**; the points carry the real schedules. The bands move **west**. Eastern places reach each prayer first.
+  - Fajr: pale blue-white. Dhuhr: warm gold. ʿAṣr: amber. Maghrib: deep rose. ʿIshāʾ: indigo. All five stay distinguishable with common colour-vision differences, and each band carries its name.
+- **Masjid lights:** bloom when their time begins (4 min), glow while recent (20 min), then settle to an ember. Points with masjid-provided adhān times use those, and are marked.
+- **Ticker:** "Calculated Maghrib began · Dakar, Senegal." Tapping one flies there.
+- **Counter:** honest wording, a breakdown by prayer, and a link to "how we count".
+- **Your card:** your next calculated prayer and time until it (your local profile, which you can change; your change affects your card only, **never the global counter**).
+- **Qibla convergence:** a toggle reveals a restrained sample of great-circle directions converging on Makkah, then traces your own city's. Labelled "directions to the qibla", not worship.
+- **Makkah:** subtly lit; clicking flies to the Masjid al-Ḥarām dive.
+- **Coverage view:** shows where OpenStreetMap mapping is thin, so empty areas read as missing data, not missing Muslims.
 
-## 3. Listening: the chorus
+## 3. Listening (R1, details in 06)
 
-**Normal mode (real time).** Pressing Listen starts the nearest active adhān to the visitor's view centre at its real progress (if Dhuhr began 40 s ago in Lagos, you join at 40 s). Other active adhāns within the view are mixed in quietly, placed in 3D by direction from the camera's centre:
+- **Listen:** one complete adhān from a masjid near the view centre that has just entered its time. It plays from the beginning, with captions following the voice. It ends in silence with "Listen to the next one?"
+- **Journey:** a named muezzin's complete recording while the camera travels from orbit to his community. **The hero moment.**
+- **Relay:** 5–7 curated stops along one frontier, one complete call each, with silence between.
+- **Chorus:** opt-in, at most three voices at natural speed. **Ships only if approved** (09 D3).
+- Time-lapse never changes audio: the voice plays out at its natural pace while the visuals speed up.
 
-- West of centre (already calling) → behind and to the side.
-- East of centre (arriving next) → ahead, fading in.
-- Distance sets loudness; a maximum of 6 simultaneous voices keeps it a chorus, not noise.
+## 4. The dive (R1: 3–5+ audited destinations; R2: more)
 
-**Wave mode (time-lapse).** A scrubber lets you speed time up to 1 hour per second. The bands race around the globe. **The audio does not speed up.** Instead, each time the band crosses a new region, a new voice begins at natural speed, layered over the ones still sounding. The result is a continuous rolling chorus.
+1. Choose a featured masjid (or one in a covered area). Tiles start loading immediately; the camera holds above the target until it's ready.
+2. The globe fades out, and the Google photoreal view fades in with Google's branding. From orbit to the building takes 4–6 seconds.
+3. The masjid card: name in original script and Latin, today's times with **their source** (authority timetable / calculated with method X / masjid-provided), qibla bearing, its voice if it has one.
+4. Where there's no 3D coverage, the dive stops at regional altitude and shows the card (with a licensed photo if we have one).
 
-**Captions.** While a voice plays, the current phrase of the adhān appears in Arabic, transliteration and translation, synced by phrase timing (see 06).
+**Candidate destinations** (each must pass the coverage audit in spike S1): Masjid al-Ḥarām, Masjid an-Nabawī, al-Aqṣā, Great Mosque of Djenné, Sultan Ahmed, Hassan II, Istiqlal, Faisal, Sheikh Zayed, Grand Mosque of Touba, al-Qarawiyyīn, East London Mosque, Islamic Center of Washington, Islamic Center of America (Dearborn), a masjid in Tétouan.
 
-**Follow mode.** "Follow the Maghrib wave" locks the camera to the leading edge of one band and keeps the chorus following it, west, for as long as you watch.
+## 5. Timeline and calendar (R1)
 
-## 4. The dive
+- Scrubber ±7 days; −1 h / now / +1 h; speeds up to 1 h/s.
+- Date picker across a Hijri year. **Hijri dates are shown per place**: the religious day begins at local Maghrib, and different profiles follow different calendars, so the globe can show two Hijri dates at once. Upcoming months not yet announced are labelled "expected".
+- Leaving "now" shows "Viewing … · Return to now".
 
-1. Click any masjid light (or a ticker item).
-2. The camera flies on a smooth arc from orbit down to street level over 4–6 seconds. The globe imagery hands over to photoreal 3D map tiles as it descends.
-3. You land in a framed shot of the actual building. If its next adhān is within 2 minutes, the dive is timed to land on it.
-4. A panel opens: name (in original script and Latin), address area, today's five calculated times, the calculation method used and why, qibla bearing, and the muezzin recording if the masjid has uploaded one (with credit).
-5. "Back to orbit" reverses the arc.
+## 6. Seasons
 
-Where 3D tiles don't exist (much of the world), the dive lands on high-resolution satellite imagery with terrain instead, and says nothing apologetic about it.
+| Season | What changes | Release |
+|---|---|---|
+| **Ramadan** | The Maghrib frontier is presented as **the iftar time moving west**, labelled "calculated iftar (Maghrib) time", with no estimate of people fasting. Fajr frontier labelled "end of suḥūr time (calculated)" | R1 |
+| **Last ten nights** | Quiet markers on odd nights, per each profile's calendar. No claim about which night is Laylat al-Qadr | R1 |
+| **ʿĪd** | A visual explainer of the ʿĪd prayer; **no adhān audio** (there is none for ʿĪd). Reviewed takbīr recordings only if approved | R1 explainer |
+| **Day of ʿArafah** | Opens on the plain of ʿArafah, with the day on the timeline, calendar-aware | R2 |
+| **Friday** | Masjid-provided Jumuʿah times are shown as Jumuʿah. Elsewhere it reads "Dhuhr (Friday)". No invented Jumuʿah band | R1 |
 
-**Featured dives** (hand-tuned camera paths): Masjid al-Ḥarām, Masjid an-Nabawī, al-Aqṣā, the Great Mosque of Djenné, Sultan Ahmed (Istanbul), Hassan II (Casablanca), Istiqlal (Jakarta), Faisal (Islamabad), Sheikh Zayed (Abu Dhabi), Masjid Touba (Senegal), Al-Qarawiyyin (Fez), East London Mosque, Islamic Center of Washington, Dearborn, a small masjid in Tétouan. At least one dive on each inhabited continent.
+## 7. Sharing (R1)
 
-## 5. The scrubber and calendar
+- **"Your sunset, the world's sunset":** your chosen city pulsing on the Maghrib frontier. Export as a still image or a silent loop showing time, method and data date. Wording: *"Maghrib in Tétouan, 30 Oct 2026, alongside 9,842 mapped masjids entering Maghrib this hour."* There are **no "I prayed" claims** written for the user.
+- **A full day's light trail:** a luminous trace of every mapped prayer event across a day, revealed as one image.
+- **Season comparison:** your city at both solstices: why the frontier bends, and where high-latitude rules take over.
+- Cards are a snapshot of the real globe taken in the browser, cached, with a server-rendered fallback for link previews. Links pin the data and calculation versions.
 
-- A timeline at the bottom: drag to any time in the last or next 7 days; buttons for −1 h, now, +1 h; speed control (real, 1 min/s, 10 min/s, 1 h/s).
-- A date picker for any date ±1 Hijri year, labelled in both calendars. The Hijri date shown is the Umm al-Qura date, with a note that local moon-sighting may differ by a day.
-- Leaving "now" shows a clear "Viewing 14 Ramaḍān 1448, 18:40 UTC: Return to now" bar, so the live counter is never mistaken for a replay.
+## 8. Masjid pages and wall screens
 
-## 6. Seasons (auto-switch on the right dates, also selectable)
+- `/m/<id>` card and times with sources (R1). Self-serve claims arrive in R2 (07); before that, onboarding is by hand.
+- `/m/<id>/screen` (R1): readable across a room. Next prayer + countdown dominate. **Silent by default**, animation level set by the masjid, runs ≥ 72 h with no reload, survives network loss. No Google content in its offline cache.
 
-| Season | What changes |
+## 9. Phone qibla mode (R2)
+
+A first-person horizon view using the compass, with the qibla marked and the visitor's frontier coming over the horizon. If the compass is unreliable, it says so instead of pointing wrongly.
+
+## 10. Fallbacks (R1, built first)
+
+| Device | Experience |
 |---|---|
-| **Ramadan** | The Maghrib band becomes the **iftar wave**: counter reads "people breaking their fast right now" (estimated, with method shown). A second, cooler band marks the end of suḥūr at Fajr. The ticker adds "Iftar in Jakarta." Nightly Tarāwīḥ glow after ʿIshāʾ. |
-| **Last ten nights** | Odd nights get a quiet marker after Maghrib; no claims about which night is Laylat al-Qadr. |
-| **Day of ʿArafah** | The view opens on the plain of ʿArafah, with the pilgrims' day from Fajr to Maghrib shown on the timeline. |
-| **ʿĪd** | The ʿĪd prayer wave (calculated as the ishrāq/ḍuḥā window, labelled approximate) with takbīr captions. |
-| **Every Friday** | The Dhuhr band becomes the **Jumuʿah band**, with its own colour and counter. |
+| WebGPU, passes benchmark | High tier |
+| WebGL2 / recent phones | Medium tier |
+| Older phones, data-saver | Low tier |
+| No GPU / failed benchmark | 2D map: frontiers, counter, ticker, Listen, cards; no dive |
+| No JavaScript / bots | Static explainer + last-build counter + card |
 
-## 7. "With you" and share cards
+## 11. "How we know" (R1)
 
-- At any moment, "Share this moment" builds a card: the globe at that instant from the visitor's side, the active band, and a line like *"Maghrib, 30 October 2026: I prayed in Tétouan alongside 9,842 masjids."*
-- Cards are rendered on the server so they look right in WhatsApp, X, LinkedIn and iMessage previews. Each card links back to that exact moment (`/at/2026-10-30T17:41Z?lat=…`).
-- Location in cards is the visitor's chosen city, never coordinates.
-
-## 8. Phone qibla mode
-
-On a phone: "Point to Makkah." The camera switches to a first-person horizon view using the compass and tilt sensors, with the qibla direction marked. The band you're in is shown arriving over the eastern horizon and leaving to the west. If the compass is unreliable, it says so and shows a calibration hint instead of a wrong arrow.
-
-## 9. Masjid pages and wall screens
-
-- Every masjid has a page (`/m/<id>`) with its card, its times, and a "this is my masjid" claim button (see 07).
-- **Wall-screen mode** (`/m/<id>/screen`): full-screen, landscape, designed to be read from across a room. It shows the next prayer and countdown, the masjid's own iqāmah times if claimed, the globe turned so their city is centred, the active band, and the live counter. It runs for days without a reload and recovers by itself from network loss.
-
-## 10. Fallbacks
-
-| Device | What runs |
-|---|---|
-| Recent laptop/desktop, WebGPU | Everything |
-| WebGL2 only | Full globe, CPU-computed times in workers, lower point budget |
-| Low-end phone or data-saver | 2D map mode: flat projection, bands and counter, ticker, audio, no dive |
-| No JavaScript / bots | A static page with today's explanation, the counter as of the last build, and a link to the share card |
-
-## 11. Explain layer
-
-A small "What am I looking at?" button opens a calm side panel:
-- What the adhān is and what its words mean.
-- Why the bands move and why they're not straight lines (latitude and season).
-- How the times are calculated and why your masjid may differ.
-- Where the data comes from, with attributions.
-All of it is pending scholarly review until signed off.
+Tap any light: its source (OpenStreetMap object, last edit), the schedule's status (authority timetable / calculated / masjid-provided), method or profile, calendar basis, data date. Plus the explain panel: what the adhān says and means, why the frontiers bend, why your masjid may differ, data credits.
 
 ## 12. Languages
 
-At launch: English, Arabic (full RTL), French, Urdu, Indonesian, Turkish, Malay, Bengali. Masjid names are shown in their original script with a Latin transliteration when OSM has one.
+R1: English + Arabic (full RTL from milestone M2). R2: French, Urdu, Indonesian, Turkish, Malay, Bengali, with native-speaker QA.
 
-## 13. Accessibility
+## 13. Accessibility (R1, designed in from M2)
 
-- Reduced motion: no camera flights (cuts instead), no band shimmer.
-- Screen readers: the ticker and counter are an `aria-live="polite"` region, rate-limited to one announcement every 30 s.
-- All controls keyboard-reachable; visible focus.
-- Captions on every voice.
+Reduced motion (cuts, no shimmer); `aria-live="polite"` counter and ticker, at most one announcement every 30 s; full keyboard use; captions on by default.

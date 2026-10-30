@@ -1,72 +1,67 @@
 # 06 · Audio
 
-## The rule
+Revised after the Codex review. The old "new voice at every crossing, all finishing naturally, max 6 channels" design was mathematically impossible: at one hour per second it would need ~180 voices at once. Listening is now **decoupled from simulated time**. The default is **one complete voice**.
 
-**A voice is never altered in speed, pitch or content.** No music, no drones, no sound effects under or around it. Time on the globe can be compressed; a voice always plays at its natural pace from where it is in the adhān. Light, consistent loudness normalisation and gentle noise reduction are the only processing allowed.
+## The rules
 
-Sound never autoplays. It starts only when the visitor presses Listen, and a single press stops it.
+1. **A voice is never altered** in speed, pitch or content. No music, drones or effects. Only loudness normalisation, true-peak limiting and gentle noise reduction on the master.
+2. **Sound never autoplays.** One press starts it, one press stops it.
+3. **The default is one complete foreground voice**, start to finish.
+4. **The chorus is a separate, opt-in mode** that ships only if the reviewing scholar hears the real behaviour and approves it (D3 in 09).
+5. **No adhān for prayers that don't have one.** ʿĪd and Tarāwīḥ are explained visually, with no audio from the five-prayer model. Takbīr for ʿĪd only with reviewed recordings and approval.
+6. **Wall screens are silent by default.**
 
-*(The etiquette of listening to a recorded adhān, and whether to show the response to each phrase, goes to scholarly review. See 09.)*
+## Listening modes
+
+### 1. Listen (default)
+- Picks a masjid near the view centre whose calculated or scheduled time has just begun.
+- Plays its voice (its own if uploaded, else a labelled regional sample) **from the beginning**. If the time began more than a phrase ago, it still starts from the beginning, and the card says "Calculated Maghrib began 1 min ago in Dakar."
+- Captions follow the actual playhead.
+- When it ends, there's silence and a gentle "Listen to the next one?", which goes to the next masjid entering its time, usually to the east of the visitor's view on the same band. (**Direction, corrected:** for places otherwise alike, eastern places reach each prayer *earlier*, and western ones later. The band moves west.)
+
+### 2. Journey (the signature moment)
+- A named, consenting muezzin's complete recording plays while the camera travels from orbit down to his community, with stable captions and full credit. This is Codex's top-ranked idea and our launch hero moment.
+- Curated: 6–12 journeys at launch, one per region where we have a commissioned recording.
+
+### 3. Relay (curated continent relay)
+- 5–7 editorial stops along one prayer's frontier (e.g. the Maghrib frontier from Jakarta to Dakar). Each stop plays **one complete call**. Between calls there's a brief silence while the camera moves on. No stacking.
+
+### 4. Chorus (opt-in, pending approval)
+- At most **one foreground voice plus two quiet background voices**, all at natural speed, each complete or entered only at a phrase boundary.
+- Placement in 3D sound comes from each voice's *event time* relative to the foreground: earlier calls (east) on one side, later ones (west) on the other, using a stable east/north/up frame at the view centre.
+- If not approved, it doesn't ship. The rest of the experience doesn't depend on it.
+
+### Time-lapse and audio
+When the scrubber runs faster than real time, **audio doesn't try to follow.** The foreground recording keeps playing to its end while the visuals accelerate; the next voice is chosen from wherever the timeline is when it ends.
 
 ## Recordings
 
-### Starter library (needed at launch)
+### Starter library
+- **Launch minimum: 6–12 commissioned, complete recordings** (Fajr and non-Fajr where possible) from named, consenting muezzins in different regions. Then grow.
+- Sources in order: (1) recorded through the team's own network, (2) licensed directly from masjids, (3) open licences only if complete, named and of good quality. Codex found the available Commons/Freesound examples are short, unnamed or ambient field recordings, so we don't plan on them.
+- **Never:** recordings taken from YouTube or apps.
 
-We need a set of good recordings so every region has a voice before masjids upload their own.
+### The release covers, explicitly
+- Streaming on the site and in share media.
+- Spatial placement and (if approved) overlapping playback.
+- Starting at a phrase boundary.
+- Use as a labelled regional sample for other masjids.
+- Promotional use (with the 30-second limit for any footage containing Google tiles, see 08).
+- **Withdrawal:** removal from the site and CDN within 24 hours. Media already shared by others can't be recalled, and the release says so plainly. (This replaces "perpetual licence" wording that contradicted withdrawal.)
 
-- **Target:** 60–100 recordings, at least 3 per major region (West Africa, North Africa, Levant, Gulf, Türkiye, Iran, South Asia, Southeast Asia, East Africa, Europe, North America), covering both Fajr (with *aṣ-ṣalātu khayrun min an-nawm*) and the other prayers, and the main regional styles (Hijazi, Egyptian, Turkish makam, Maghribi, South Asian, West African).
-- **Sources, in order of preference:**
-  1. Recorded by consenting muezzins the team knows or can reach, with a signed release.
-  2. Recordings licensed directly from masjids or muezzins.
-  3. Openly licensed recordings (Wikimedia Commons, Freesound CC0/CC BY) **[verify that enough exist at usable quality and with clear licences]**.
-- **Not acceptable:** recordings ripped from YouTube or apps, or anything without a clear licence and the muezzin's name.
-
-### Each recording carries
-
-- Muezzin name (or "Muezzin of X masjid" if they prefer), masjid, city, year, style tag.
-- Prayer type (Fajr or general).
-- Licence and the signed release on file.
-- **Phrase timings:** the start time of each of the adhān's phrases, marked once by hand in a small tool (07), used for captions and for joining a voice at the correct phrase.
+### Per recording
+Muezzin name (or chosen credit), masjid, city, year, style, prayer type, adhān variant (Sunni / Shīʿa, see 09 D8), licence and release on file, phrase timings, and loudness/true-peak report.
 
 ### Format
-
-- Master: 48 kHz WAV kept privately in R2.
-- Delivery: Opus at ~64 kbps mono, loudness-normalised to −16 LUFS, with an AAC fallback where Opus isn't supported. **[verify]**
-- Mono source; the space comes from the 3D panning.
-
-## Assigning voices to masjids
-
-1. A claimed masjid with an approved upload uses its own voice.
-2. Otherwise, the nearest starter recording from the same region and style, labelled clearly: *"Voice: Muezzin Ahmad, Tétouan (sample voice for this region)."* We never imply a sample is that masjid's own muezzin.
-
-## The 3D mix
-
-- **Listener:** at the camera, facing the camera's forward direction projected on the globe.
-- **Placement:** each audible masjid's direction from the view centre is mapped to an azimuth around the listener; distance (great-circle, in km at the current zoom) maps to gain, with a smooth roll-off.
-- **Channels:** at most 6. Priority = nearest to view centre, then most recent start, then featured.
-- **Joining:** a voice starts at `now − adhānTime` into the recording, snapped back to the start of the current phrase (so we never start mid-word). If that offset is beyond the recording's end, it isn't played.
-- **Fades:** 1.5 s in and out; never a hard cut.
-- **Master:** a gentle limiter and a single shared, very light room reverb (send level low) so overlapping voices blend instead of clashing. **[decision: whether even a light shared reverb is acceptable under the "no alteration" rule; default is off]**
-
-### Wave mode
-
-When the scrubber runs fast, a new voice is triggered each time the leading edge of the active band crosses a new region (about every 15° of longitude), at the phrase it would be on. Older voices keep playing until they finish naturally. The listener hears a continuous, overlapping chorus moving around them.
-
-### Follow mode
-
-The camera rides the leading edge of one band; the mixer keeps whichever voices are nearest that edge.
+- Masters: 48 kHz WAV, private in R2.
+- Delivery: Opus (WebM/Ogg) for Chromium/Firefox; **AAC in MP4 for WebKit** until spike S3 proves Opus fades work there (WebKit bug 276813: gain changes ignored on WebM Opus via `MediaElementSource`).
+- Streamed, never fully decoded into memory.
+- Targets: ~64 kbps mono, −16 LUFS integrated, −1 dBTP. Confirmed by listening tests, not assumed.
 
 ## Captions
+Arabic (fully vowelled, typeset per the arabic-typesetting skill), transliteration, translation. Variant-aware (Fajr addition; Shīʿa variant with approved text). Driven by the foreground voice's playhead.
 
-The adhān has fixed phrases (with the Fajr addition). Each phrase is shown in:
-- Arabic (fully vowelled, typeset per the arabic-typesetting skill),
-- transliteration,
-- the visitor's language.
-
-The caption track is driven by the phrase timings of the currently loudest voice. Captions are on by default, with a toggle.
-
-## Testing
-
-- Listening sessions on: AirPods (spatial on and off), cheap wired earbuds, laptop speakers, a phone speaker, a masjid's wall-screen speakers.
-- 30-minute soak test with wave mode at full speed: no clicks, no memory growth, no runaway voice count.
-- iOS: confirm audio keeps playing with the screen locked if the user wants it to (Media Session API), and stops cleanly when they press stop.
+## Mobile and lifecycle
+- iOS/Android: handle interruptions (calls, other apps), route changes (headphones out), and the page being backgrounded. **Media Session gives lock-screen controls, but doesn't guarantee playback continues.** The UI recovers cleanly and says "paused" honestly.
+- Test matrix: AirPods (spatial on/off), wired earbuds, laptop speakers, phone speaker, a TV.
+- 30-minute soak in Listen and Relay: no clicks, no memory growth.

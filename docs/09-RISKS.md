@@ -1,32 +1,37 @@
 # 09 · Risks and decisions
 
+Revised after the Codex review.
+
 ## Risks
 
 | # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| R1 | **Times visibly wrong** in a well-known city (someone in Istanbul sees Maghrib 6 minutes off) | Medium | Severe: trust gone on day one | Official-timetable tests per country, per-country offsets, "calculated, follow your masjid" labelling, claimed masjids override |
-| R2 | **The opening claim is false** (there are minutes with no adhān anywhere in our data) | Low–medium | Embarrassing | Gap analysis in CI; the copy follows the data |
-| R3 | **WebGPU path immature** in Three.js or Safari; bugs on some GPUs | Medium | High: broken first impression | WebGL2 path is first-class, not an afterthought; renderer chosen by capability test, not user agent; screenshot tests on both |
-| R4 | **Google 3D tiles cost or terms** make the dive unaffordable or not allowed as designed | Medium | Medium: the dive is one of five moments | Per-visitor caps, monthly budget flag, imagery-over-terrain fallback that still looks good |
-| R5 | **Recordings**: not enough consenting, good-quality voices by launch | Medium | High: the chorus is the signature | Start week 1; personal network first; 60-voice minimum; fall back to fewer voices per region rather than unlicensed ones |
-| R6 | **Adab objections**: someone of standing says playing many adhāns at once, or as a spectacle, is inappropriate | Medium | High in the community | Scholar review before launch; no autoplay, no alteration, no music; wave mode's chorus specifically reviewed; respectful copy; a clear channel for feedback |
-| R7 | **OSM gaps** make some Muslim regions look empty, and people read it as a statement | High | Medium | Explain it, link to OSM editing, optional population-estimate underglow, never fake points |
-| R8 | **Sect or political disputes** over which masjids appear or how they're labelled | Medium | Medium | Show OSM as is; no sect labels; Iran's method used only for its formula; written moderation policy |
-| R9 | **Viral spike** overwhelms presence or card rendering | Low–medium | Medium | Static-first design; presence sharded and degradable (counter can switch to estimated); cards cached at the CDN |
-| R10 | **Scope**: "fullest version from the get-go" is ~14 weeks while Hamza runs other arms (Qur'an classes start 7 Nov, Musayyir sales) | High | High: missing Ramadan | Milestones end in working software; if M3 slips, cut in this order: presence → phone qibla mode → embeds → the 3D-tiles dive (keep imagery dive). Never cut accuracy, audio adab, or the gap analysis |
-| R11 | **Privacy**: presence or share cards leak where someone is | Low | Severe | Coarse cells only, threshold of 10, nothing stored; city chosen by user on cards |
-| R12 | **Abuse** via uploads or claims | Medium | Medium | Human moderation before anything is public |
-| R13 | **Security**: admin, uploads, and magic links | Low | High | Access in front of admin; presigned uploads with type/size limits; short-lived single-use links; dependency scanning (Hamza's security background makes this a showcase too) |
+| R1 | **The product claims what it can't know** (calculated entry ≠ actual adhān ≠ people praying) | Was certain; now designed out | Severe | The five-event model in 04; counter wording "entering their calculated prayer time"; no claims of observed worship or fasting |
+| R2 | **Times visibly wrong** in a well-known city | Medium | Severe | Timetable profiles for the authorities that publish (JAKIM, MUIS, Diyanet, Habous, Algeria); masjid overrides; "how we know" panel; a fast-correction path (fix shipped within 24 h of a credible report) |
+| R3 | **WebGPU / renderer immaturity** (Three.js still calls it experimental; tiles plugins incompatible) | Medium | High | Node materials only; separate dive canvas; capability + benchmark tiering; 2D mode built first; spikes S1–S2 |
+| R4 | **Google 3D tiles: terms or cost** (the "near a non-Google map" clause; $6 per 1,000 roots after 1,000 free) | Medium | Medium | Written query to Google; Google-only dive frames; session reuse; quota hard stop; non-Google fallback |
+| R5 | **Recordings**: not enough complete, consenting voices | Medium | High | Commission 6–12 from Hamza's network starting week 1; Journey/Relay modes need few voices |
+| R6 | **Adab objections** to overlapping calls or spectacle | Medium | High | Single complete voice by default; chorus only if approved after hearing it; no adhān for ʿĪd/Tarāwīḥ; silent wall screens |
+| R7 | **OSM gaps** read as a statement | High | Medium | Coverage view + explanation + OSM editing guide; no fake points. **The population-estimate underglow is dropped**: Codex rightly notes it implies where Muslims are and what they're doing, which the data can't support |
+| R8 | **Sect, Ahmadiyya and political disputes** | Medium | High | A published **geographic inclusion policy** (we show what OSM maps as a Muslim place of worship; inclusion is not endorsement); named adjudicator; "not a masjid" removals only for factual reasons (closed, duplicate, not a place of worship), never theological; no inferred denomination |
+| R9 | **Disputed territories** | Medium | Medium | Calculation follows local timetable practice where known, independent of drawn borders; neutral place labels |
+| R10 | **Scope vs. time** | Was high | High | Two releases on one build (08); first-10-day spikes; feature freeze 10 Jan |
+| R11 | **Privacy**: presence differencing, spoofed counts, Google receives requests | Low | High | Coarse cells, ≥ 10 sessions, rounding, 30 s cadence; privacy page scoped honestly |
+| R12 | **Abuse** of claims/uploads | Medium | Medium | Human moderation; Release 1 has no self-serve writes at all |
+| R13 | **Security** | Low | High | Access for admin; presigned uploads with limits; single-use links; dependency scanning |
+| R14 | **Imagery licensing**: EOX 2018+ is non-commercial; Esri/Mapbox need paid licences | Medium | Medium | Use NASA (credited per product) + Google only; no EOX/Esri/Mapbox unless licensed |
+| R15 | **Calendar disagreements** (Ramadan/ʿĪd start differs by country) | High | Medium | Per-profile calendar basis; different Hijri dates shown in different places at once; "expected" until announced |
 
-## Decisions Hamza needs to make
+## Decisions for Hamza
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D1 | **Name and domain.** "The Endless Adhān" or something else; which domain | Keep the name; check `endlessadhan.com` / `.org` and an Arabic-friendly short domain. Don't buy until the name is settled |
-| D2 | **Reviewing scholar** for the explain layer, the methods table and the listening etiquette | Someone already connected to Inheriting Qur'an, named publicly at launch |
-| D3 | **Is a light shared reverb on the chorus acceptable?** | Default off; ask the scholar |
-| D4 | **Monthly cost ceiling** (Google tiles + Cloudflare) | Set a hard cap, e.g. $150/month, with the dive degrading to imagery above it |
-| D5 | **Branding**: an Inheriting Islam product with a small footer link, or more prominent | Small, tasteful "From Inheriting Islam" mark plus links in the explain panel |
-| D6 | **Sponsorship** (e.g. a Ramadan sponsor for wall screens) | Not at launch; revisit after Ramadan under the sponsorship compliance rules |
-| D7 | **Launch date** | ~28 Jan 2027, about 10 days before Ramadan |
-| D8 | **Shīʿa adhān variant** (with *ḥayya ʿalā khayr al-ʿamal* and the different Maghrib) | Support it: masjids tagged or claimed as such get the matching captions and timing method. Needs scholar input on presentation |
+| D1 | **Name and domain** | Keep "The Endless Adhān" as a poetic title, with honest copy beside it (04, gap analysis). Check domains; buy nothing until decided |
+| D2 | **Reviewing scholar**: must approve the listening behaviour, calendar transitions and worship-adjacent copy *before* Release 1 | Someone connected to Inheriting Qur'an, named publicly |
+| D3 | **Chorus mode**: ship or not | Build it behind a flag; the scholar decides after hearing it. Default: not shipped |
+| D4 | **Monthly cost ceiling** | $150/month all-in at first (≈ 20k Google roots after Cloudflare costs), enforced by a Google quota |
+| D5 | **Branding** | Small "From Inheriting Islam" mark + explain-panel links |
+| D6 | **Sponsorship** | Not before Release 2; under the sponsorship compliance rules |
+| D7 | **Release plan**: (a) two releases, Ramadan + ʿArafah (recommended), or (b) everything at once, launching around ʿArafah (May 2027) and skipping a Ramadan launch | (a): Ramadan is the strongest launch moment, and Release 1 is already the complete experience |
+| D8 | **Shīʿa adhān and practice** | Support it properly: an approved caption variant, the right profile (not just Tehran), combined-prayer scheduling where a masjid says so. Only where a masjid is tagged or claimed as such; never inferred |
+| D9 | **Wall-screen audio** | Silent by default; masjids may switch on Listen at their own choice |
