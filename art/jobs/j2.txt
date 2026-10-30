@@ -1,0 +1,12 @@
+Read art/STYLE.md first and follow it exactly. Use your built-in image generation tool to create each image below, one at a time, and save each as a PNG at the exact path given. Do not write any other files and do not edit STYLE.md. After saving all images, list the saved paths.
+
+1. art/raw/03-journey.png — Landscape 1536x1024. The "Journey" listening mode, mid-flight: the camera is descending from orbit toward the northern tip of Morocco at dusk, the Strait of Gibraltar and the Mediterranean visible, Earth's curve on the horizon, the rose-pink Maghrib band glowing across the land, clouds below, a soft sunset glow on the western horizon. In the centre-bottom, a slim dark frosted caption bar showing one line of the call in transliteration, large: "Allahu akbar, Allahu akbar" and beneath it smaller: "God is the Greatest, God is the Greatest". Above the caption bar, a thin elegant animated-looking audio waveform line in gold. Bottom left, a small credit card on frosted glass: "Voice: Hamza Abdul-Tawwaab", "Sample voice", "Maghrib · Tetouan". Top right a small round "Stop" button. No other text.
+
+2. art/raw/04-dive-masjid.png — Landscape 1536x1024. The "dive" arrival: a photoreal aerial 3D view at dusk, low altitude, of a traditional whitewashed North African old-city neighbourhood on a hillside (white houses, green-tiled roofs), centred on a modest masjid with a square Andalusian-Moroccan minaret decorated with green and white tilework, warm lights coming on, mountains behind, a deep blue-violet sky. On the right, a tall dark frosted glass panel (the masjid card) with:
+   - Title: "Masjid in Tetouan"
+   - Small line: "Old Medina · Morocco"
+   - A list of five rows with times: "Fajr 5:56", "Dhuhr 12:17", "Asr 15:16", "Maghrib 17:44", "Isha 19:06" with Maghrib highlighted in rose-pink and a small label "now".
+   - Small line: "Source: Habous timetable"
+   - Small line: "Qibla 97°"
+   - A small button: "Back to orbit"
+   No other text.

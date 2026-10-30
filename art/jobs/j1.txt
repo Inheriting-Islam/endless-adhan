@@ -1,0 +1,12 @@
+Read art/STYLE.md first and follow it exactly. Use your built-in image generation tool to create each image below, one at a time, and save each as a PNG at the exact path given. Do not write any other files and do not edit STYLE.md. After saving all images, list the saved paths.
+
+1. art/raw/01-opening.png — Landscape 1536x1024. The opening moment of the website, inside a minimal dark browser window with no brand marks. Almost the whole frame is black space. The Earth is emerging from darkness in the lower two-thirds, seen from orbit, Atlantic Ocean and Africa facing us, with the day/night line running through Africa. A single thin rose-pink glowing band (Maghrib) runs down across West Africa along the edge of night, with hundreds of tiny glowing points blooming along it. Centered in the upper third, in an elegant thin white serif, one line: "Right now, somewhere on Earth, a prayer time is beginning." Below it, very small, a single minimal pill-shaped button with a tiny headphones icon and the word "Listen". No other text.
+
+2. art/raw/02-home-globe.png — Landscape 1536x1024. The main home screen of the website in a dark browser window, full-bleed. A large photoreal Earth fills the centre-right, tilted, showing Africa, Europe, the Middle East and Asia. Across it, the five glowing prayer bands sweep in sequence from east to west: indigo over East Asia, rose-pink over the Middle East and East Africa, amber over Europe/West Africa, gold over the Atlantic, and the pale blue-white dawn band far away. Thousands of tiny masjid lights; those on the rose band are blooming brightly. Faint thin golden great-circle lines converge from many points toward one bright point in western Arabia. UI elements on dark frosted glass:
+   - Top left: the wordmark "THE ENDLESS ADHAN" in small spaced serif capitals.
+   - Left edge: a vertical ticker panel titled "Now" with four rows: "Maghrib · Dakar, Senegal", "Maghrib · Fez, Morocco", "Asr · London, UK", "Isha · Jakarta, Indonesia".
+   - Bottom centre: a large live counter reading "14,212" with a smaller line beneath: "mapped masjids entering their prayer time now".
+   - Top right: a small card: "Your next prayer", "Isha in 1h 12m", "Tetouan".
+   - Bottom: a thin timeline scrubber with the word "Now" highlighted and small buttons "-1h" and "+1h".
+   - Bottom right: a pill button "Listen".
+   No other text.
