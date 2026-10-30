@@ -332,7 +332,13 @@ async function openMasjid(i: number, lm?: any) {
     `Qibla ${Math.round(qiblaBearing(lat, lon))}° from north`,
     `${cls}${osm ? ` · <a href="${osm}" target="_blank" rel="noopener">OpenStreetMap</a>` : ''}`,
     tz ? `Times shown in ${esc(tz.replace(/_/g, ' '))}` : '',
+    `<a href="#" id="mScreen">Open wall screen for this masjid</a>`,
   ].filter(Boolean).join('<br>');
+  $('mScreen').onclick = async (e) => {
+    e.preventDefault();
+    const id = await (await import('../ids.ts')).stableIdOf(i);
+    window.open(`/?screen&id=${id}`, '_blank', 'noopener');
+  };
   $('masjidCard').hidden = false;
   $('mListen').onclick = () => {
     const nowMin = (now - A.live.dayMs) / 60000;

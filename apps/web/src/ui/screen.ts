@@ -18,18 +18,21 @@ export async function startScreen(A: any, q: URLSearchParams) {
 
   for (let k = 0; k < 200 && !A.masjids; k++) await new Promise((r) => setTimeout(r, 100));
   let lat = +(q.get('lat') ?? NaN), lon = +(q.get('lon') ?? NaN), name = q.get('name') ?? '', profile = -1;
-  const m = q.get('m');
-  if (m !== null && A.masjids && +m >= 0 && +m < A.masjids.n) {
-    const i = +m;
+  // ?id=<stable masjid id> (survives data refreshes). Legacy ?m=<index> is accepted for testing only.
+  let i = -1;
+  if (q.get('id')) i = await (await import('../ids.ts')).indexOfStableId(+q.get('id')!);
+  else if (q.get('m') !== null) i = +q.get('m')!;
+  if (i >= 0 && A.masjids && i < A.masjids.n) {
     lat = A.masjids.lat[i]; lon = A.masjids.lon[i]; profile = A.masjids.profile[i];
     if (!name) {
       const rows = await fetch(`/data/meta/${Math.floor(i / 4096)}.json`).then((r) => r.json()).catch(() => []);
-      name = rows[i % 4096]?.[0] || 'Your masjid';
+      name = rows[i % 4096]?.[0] || rows[i % 4096]?.[2] || '';
     }
   }
   if (!Number.isFinite(lat)) { lat = A.home?.lat ?? 21.42; lon = A.home?.lon ?? 39.83; name ||= A.home?.name ?? ''; }
   let city: any = null, bd = Infinity;
   for (const c of A.cities) { if (Math.abs(c.lat - lat) > 5) continue; const d = distanceKm(lat, lon, c.lat, c.lon); if (d < bd) { bd = d; city = c; } }
+  if (!name && city) name = `Masjid · ${city.name}`;
   const tz = q.get('tz') ?? city?.tz ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const prof = PROFILE_LIST[profile >= 0 ? profile : profileIndexForCountry(city?.cc)]!;
   document.getElementById('scName')!.textContent = name || (city ? city.name : '');

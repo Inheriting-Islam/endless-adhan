@@ -182,6 +182,24 @@ const tzOut = {};
 for (const [tz, c] of Object.entries(byTz)) tzOut[tz] = [c.name, c.cc, countryName[c.cc] || c.cc, +c.lat.toFixed(4), +c.lon.toFixed(4), c.tz];
 fs.writeFileSync(path.join(OUT, 'tz-cities.json'), JSON.stringify(tzOut));
 
+// ---------- stable IDs (07): persisted across builds so wall-screen and share links survive refreshes ----------
+const ID_FILE = path.join(ROOT, 'pipeline/state/masjid-ids.tsv');
+fs.mkdirSync(path.dirname(ID_FILE), { recursive: true });
+const idOf = new Map();
+let nextId = 1;
+if (fs.existsSync(ID_FILE)) for (const line of fs.readFileSync(ID_FILE, 'utf8').split('\n')) {
+  const [ref, id] = line.split('\t');
+  if (ref && id) { idOf.set(ref, +id); nextId = Math.max(nextId, +id + 1); }
+}
+let newIds = 0;
+for (const r of recs) {
+  const ref = `${r.type}${r.id}`;
+  if (!idOf.has(ref)) { idOf.set(ref, nextId++); newIds++; }
+  r.sid = idOf.get(ref);
+}
+fs.writeFileSync(ID_FILE, [...idOf].map(([ref, id]) => `${ref}\t${id}`).join('\n'));
+stats.stableIds = { total: idOf.size, newThisBuild: newIds };
+
 // ---------- order spatially (better cache + tile locality), then write ----------
 recs.sort((x, y) => (Math.floor(x.lat) - Math.floor(y.lat)) || (x.lon - y.lon));
 const n = recs.length;
@@ -201,6 +219,8 @@ o += (4 - (o % 4)) % 4;
 const city = new Int32Array(buf, o, n);
 recs.forEach((r, i) => { lat[i] = r.lat; lon[i] = r.lon; prof[i] = r.profile; cls[i] = r.cls; city[i] = r.city; });
 fs.writeFileSync(path.join(OUT, 'masjids.bin'), Buffer.from(buf));
+// Stable ID per record index (Uint32), loaded only by wall screens and link resolution.
+fs.writeFileSync(path.join(OUT, 'masjid-ids.bin'), Buffer.from(Uint32Array.from(recs.map((r) => r.sid)).buffer));
 
 for (let k = 0; k * SHARD < n; k++) {
   const part = recs.slice(k * SHARD, (k + 1) * SHARD).map((r) => [r.name || r.nameEn || '', r.nameAr || '', r.nameEn || '', `${r.type}${r.id}`, r.cc || '', r.denom || '']);

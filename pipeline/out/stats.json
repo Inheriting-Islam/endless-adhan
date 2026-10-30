@@ -11,6 +11,10 @@
   "merged": 6912,
   "reviewPairs": 1283,
   "noCountryFallback": 5147,
+  "stableIds": {
+    "total": 292224,
+    "newThisBuild": 292224
+  },
   "total": 292224,
   "active": 283088,
   "uncertain": 7331,
