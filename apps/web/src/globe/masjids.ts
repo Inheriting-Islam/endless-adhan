@@ -75,7 +75,7 @@ export class MasjidLayer {
     let col: any = vec3(1, 0.78, 0.5);
     colors.forEach((c, p) => { col = select(prayer.equal(p), vec3(c.r, c.g, c.b), col); });
 
-    const entering = smoothstep(4.2, 3.6, since); // first 4 minutes
+    const entering = float(1).sub(smoothstep(3.6, 4.2, since)); // first 4 minutes
     const pulse = sin(since.mul(6.283).add(hash(instanceIndex as any).mul(6.283))).mul(0.25).add(0.75);
     const recent = exp(since.div(-9)).mul(1 - 0);
     const ember = float(0.16);
@@ -89,7 +89,7 @@ export class MasjidLayer {
     const base = min(float(1.6).mul(zoom.pow(0.55)), float(7));
     m.sizeNode = base.mul(float(1).add(entering.mul(2.2)).add(recent.mul(0.6)));
     const d = length(uv().sub(0.5)).mul(2);
-    const shape = smoothstep(1, 0.0, d).pow(1.6);
+    const shape = float(1).sub(smoothstep(0.0, 1, d)).pow(1.6);
     m.colorNode = vec4(tint.mul(inten).mul(1.6), shape.mul(clamp(inten.mul(1.8), 0, 1)));
 
     this.sprite = new THREE.Sprite(m);

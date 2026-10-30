@@ -34,6 +34,9 @@ export class Globe {
   uSun = uniform(new THREE.Vector3(1, 0, 0));
   uBandGain = uniform(1);
   uCoverage = uniform(0);
+  /** 0..1: clouds fade out when the displayed time is far from when they were observed. */
+  uClouds = uniform(0);
+  cloudTime = 0;
   fieldTex: THREE.DataTexture[] = [];
 
   private onFrame: ((dt: number) => void)[] = [];
@@ -132,7 +135,7 @@ export class Globe {
     const mg: any = instancedBufferAttribute(aMag);
     m.sizeNode = float(1.2).add(mg.mul(2.6));
     const d = length(uv().sub(0.5)).mul(2);
-    m.colorNode = vec4(mix(vec3(0.75, 0.82, 1), vec3(1, 0.93, 0.8), hash(instanceIndex) as any), smoothstep(1, 0, d).mul(float(0.25).add(mg.mul(0.75))));
+    m.colorNode = vec4(mix(vec3(0.75, 0.82, 1), vec3(1, 0.93, 0.8), hash(instanceIndex) as any), float(1).sub(smoothstep(0, 1, d)).mul(float(0.25).add(mg.mul(0.75))));
     const s = new THREE.Sprite(m);
     s.count = n;
     s.frustumCulled = false;
@@ -150,6 +153,11 @@ export class Globe {
       loader.loadAsync(`/textures/day-${String(nearest).padStart(2, '0')}-${res}.jpg`),
       loader.loadAsync(`/textures/night-${this.tier === 'high' ? '8k' : res}.jpg`),
     ]);
+    // Latest observed clouds (EUMETSAT geostationary IR mosaic); optional.
+    const clouds = await loader.loadAsync(`/clouds/${this.tier === 'low' ? 'latest-2k' : 'latest'}.jpg`).catch(() => null);
+    if (clouds) {
+      fetch('/clouds/meta.json').then((r) => r.json()).then((m) => (this.cloudTime = Date.parse(m.time))).catch(() => {});
+    }
     for (const t of [day, night]) {
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 8;
@@ -169,14 +177,22 @@ export class Globe {
 
     // Daylight with a soft terminator and a warm twilight fringe.
     const lit = smoothstep(-0.08, 0.35, ndl);
-    const twilight = smoothstep(-0.18, 0.0, ndl).mul(smoothstep(0.22, 0.0, ndl));
-    const ocean = smoothstep(0.03, 0.09, dayCol.b.sub(dayCol.r)).mul(smoothstep(0.45, 0.2, dayCol.g));
+    const twilight = smoothstep(-0.18, 0.0, ndl).mul(float(1).sub(smoothstep(0.0, 0.22, ndl)));
+    const ocean = smoothstep(0.03, 0.09, dayCol.b.sub(dayCol.r)).mul(float(1).sub(smoothstep(0.2, 0.45, dayCol.g)));
     const spec = pow(max(dot(reflect(sun.negate(), n), viewDir), 0), 60).mul(ocean).mul(lit).mul(0.7);
-    const dayLit = dayCol.mul(lit.mul(1.05).add(0.015)).add(vec3(1, 0.62, 0.35).mul(twilight).mul(0.12)).add(vec3(1, 0.93, 0.82).mul(spec));
-    const nightAmt = smoothstep(0.08, -0.22, ndl);
+    // Dusk warms the light that remains (multiplicative), it doesn't paint over the ground.
+    const duskTint = mix(vec3(1, 1, 1), vec3(1.25, 0.85, 0.62), twilight);
+    const dayLit = dayCol.mul(lit.mul(1.05).add(0.015)).mul(duskTint).add(vec3(1, 0.93, 0.82).mul(spec));
+    const nightAmt = float(1).sub(smoothstep(-0.22, 0.08, ndl));
     const lights = nightCol.mul(vec3(1.0, 0.72, 0.42)).mul(pow(nightCol.r, 1.4).mul(2.6)).mul(nightAmt);
     const rim = pow(float(1).sub(max(dot(n, viewDir), 0)), 3).mul(lit.mul(0.8).add(0.08));
-    let col = dayLit.add(lights).add(vec3(0.3, 0.55, 1.0).mul(rim).mul(0.55));
+    const latDeg = asin(clamp(n.y, -1, 1)).mul(57.29578);
+    // Cold (bright) IR = cloud tops. Fade near the poles, where the mosaic ends and ice reads as cloud.
+    const cloud: any = clouds
+      ? smoothstep(0.46, 0.8, texture(clouds, uv()).r).mul(float(1).sub(smoothstep(66, 78, abs(latDeg)))).mul(this.uClouds)
+      : float(0);
+    const cloudLit = vec3(0.96, 0.97, 1.0).mul(lit.mul(0.92).add(0.055)).mul(mix(vec3(1, 1, 1), vec3(1.3, 0.8, 0.55), twilight));
+    let col = mix(dayLit.add(lights.mul(float(1).sub(cloud.mul(0.85)))), cloudLit, cloud.mul(0.88)).add(vec3(0.3, 0.55, 1.0).mul(rim).mul(0.55));
 
     // Prayer field (illustrative): time since each prayer began, from the 0.5° profile field.
     const lat = asin(clamp(n.y, -1, 1)).mul(57.29578);
@@ -244,7 +260,7 @@ export class Globe {
     const viewDir = normalize(cameraPosition.sub(positionWorld));
     const fres = abs(dot(n, viewDir));
     // Glow peaks just outside the limb and fades into space.
-    const glow = pow(smoothstep(0.0, 0.62, fres), 2.2).mul(smoothstep(0.98, 0.55, fres));
+    const glow = pow(smoothstep(0.0, 0.62, fres), 2.2).mul(float(1).sub(smoothstep(0.55, 0.98, fres)));
     const sunSide = smoothstep(-0.35, 0.4, dot(n, this.uSun));
     const tint = mix(vec3(0.95, 0.45, 0.25), vec3(0.32, 0.6, 1.0), smoothstep(-0.1, 0.35, dot(n, this.uSun)));
     mat.colorNode = vec4(tint.mul(glow).mul(sunSide.mul(1.4).add(0.12)), 1);

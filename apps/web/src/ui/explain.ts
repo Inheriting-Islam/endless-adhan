@@ -24,7 +24,7 @@ export function explainHTML(A: any) {
   <p>Some places look empty because they’re thinly mapped in OpenStreetMap, not because there are no Muslims there. Turn on <em>Coverage</em> to see this. You can add a missing masjid on openstreetmap.org; it will appear here after our next data refresh.</p>
   <h4 id="credits">Credits and data</h4>
   <p>Masjid locations © OpenStreetMap contributors, available under the Open Database License (ODbL); extracted via QLever (University of Freiburg). The derived masjid database is published under the ODbL.</p>
-  <p>Earth imagery: NASA Visible Earth, Blue Marble Next Generation (a 2004 composite, used as a seasonal backdrop) and Black Marble 2016 night lights. Country borders: Natural Earth (public domain). Cities: GeoNames (CC BY 4.0).</p>
+  <p>Earth imagery: NASA Visible Earth, Blue Marble Next Generation (a 2004 composite, used as a seasonal backdrop) and Black Marble 2016 night lights. Clouds: © EUMETSAT geostationary infrared mosaic, refreshed every 3 hours; they fade out when you look far from the time they were observed. Country borders: Natural Earth (public domain). Cities: GeoNames (CC BY 4.0).</p>
   <p>Prayer-time calculation: our own engine, checked against adhan-js (MIT) and a brute-force solar model.</p>
   <p>Development voice: “Beautiful adhan” by Adam-synagda, Wikimedia Commons, CC0. It will be replaced by credited recordings from named muezzins.</p>
   <p>From <a href="https://inheritingislam.com" target="_blank" rel="noopener">Inheriting Islam</a>.</p>`;

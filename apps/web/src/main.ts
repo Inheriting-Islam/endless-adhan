@@ -113,6 +113,10 @@ function frame(grid: Uint8Array) {
     ask<{ tex: Uint16Array[] }>({ kind: 'field', dayMs: day, grid }).then((r) => { if (app.fieldDay === day) globe.setField(r.tex); });
   }
   globe.uNow.value = (now - day) / 60000;
+  if (globe.cloudTime) {
+    const off = Math.abs(now - globe.cloudTime) / 3_600_000; // hours from observation
+    globe.uClouds.value = Math.max(0, Math.min(1, 1 - (off - 3) / 3));
+  }
 
   if (day !== app.schedDay && !app.schedBusy) {
     app.schedBusy = true;
