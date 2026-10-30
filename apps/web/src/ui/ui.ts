@@ -109,6 +109,22 @@ export const ui = {
     $('tlLabel').textContent = live ? 'Now' : `${off > 0 ? '+' : '−'}${fmtOffset(Math.abs(off))}`;
   },
 
+  openLandmark(l: any) { ui.endOpening(); openMasjid(l.idx, l); },
+
+  setRamadan(on: boolean) {
+    let chip = document.getElementById('ramadanChip');
+    if (!chip) {
+      chip = document.createElement('div');
+      chip.id = 'ramadanChip';
+      chip.className = 'chip ramadan-chip';
+      chip.title = 'Umm al-Qura calendar; your local Ramadan may begin or end a day apart.';
+      document.body.appendChild(chip);
+    }
+    chip.textContent = tr().ramadanChip;
+    chip.hidden = !on;
+    $('tickerList').dataset.key = '';
+  },
+
   frame(_now: number) {
     const L = A.listener;
     if (!L.playing && $('caption').hidden) return;
@@ -196,7 +212,7 @@ function stopListening() {
 }
 
 // ---------- masjid card ----------
-async function openMasjid(i: number) {
+async function openMasjid(i: number, lm?: any) {
   const { masjids } = A;
   const lat = masjids.lat[i], lon = masjids.lon[i];
   const prof = PROFILE_LIST[masjids.profile[i]]!;
@@ -210,7 +226,26 @@ async function openMasjid(i: number) {
   let nowName = '';
   for (const [n, ms] of evs) if (n !== 'Sunrise' && now >= ms && now - ms < 20 * 60000) nowName = n;
   const meta = await masjidMeta(i).catch(() => null);
-  const name = meta?.[0] || meta?.[2] || 'Masjid';
+  const name = lm ? (lang === 'ar' && lm.nameAr ? lm.nameAr : lm.name) : (meta?.[0] || meta?.[2] || 'Masjid');
+  const photo = $('mPhoto') as HTMLImageElement | null;
+  if (photo) photo.remove();
+  document.getElementById('mPhotoCredit')?.remove();
+  if (lm?.image) {
+    // Wikimedia Commons photo, credited from the file's own metadata.
+    const img = document.createElement('img');
+    img.id = 'mPhoto'; img.className = 'm-photo'; img.alt = lm.name; img.loading = 'lazy';
+    img.src = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(lm.image)}?width=720`;
+    $('masjidCard').insertBefore(img, $('mName'));
+    const cr = document.createElement('div');
+    cr.id = 'mPhotoCredit'; cr.className = 'm-photo-credit';
+    $('masjidCard').insertBefore(cr, $('mName'));
+    fetch(`https://commons.wikimedia.org/w/api.php?origin=*&action=query&format=json&prop=imageinfo&iiprop=extmetadata&titles=File:${encodeURIComponent(lm.image)}`)
+      .then((r) => r.json()).then((d) => {
+        const m = (Object.values(d.query.pages)[0] as any).imageinfo[0].extmetadata;
+        const strip = (h = '') => h.replace(/<[^>]+>/g, '').trim();
+        cr.innerHTML = `Photo: ${esc(strip(m.Artist?.value) || 'Wikimedia Commons')} · ${esc(m.LicenseShortName?.value ?? '')} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(lm.image)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
+      }).catch(() => { cr.textContent = 'Photo: Wikimedia Commons'; });
+  }
   $('mName').textContent = name;
   $('mName').lang = meta?.[0] && /[؀-ۿ]/.test(meta[0]) ? 'ar' : '';
   $('mSub').textContent = [meta?.[1] && meta[1] !== name ? meta[1] : '', city ? `${city.name}, ${city.country}` : ''].filter(Boolean).join(' · ');
@@ -256,7 +291,7 @@ export function initUI(app: any) {
   import('../main.ts').then((m) => (main = m));
 
   applyLang(lang);
-  $('langBtn').onclick = () => { applyLang(lang === 'ar' ? 'en' : 'ar'); A.listener.onState(A.listener.playing); $('tickerList').dataset.key = ''; };
+  $('langBtn').onclick = () => { applyLang(lang === 'ar' ? 'en' : 'ar'); A.landmarks?.setLang(lang === 'ar'); A.listener.onState(A.listener.playing); $('tickerList').dataset.key = ''; };
   $('openingListen').onclick = () => { ui.endOpening(); startListening(); };
   $('openingEnter').onclick = () => ui.endOpening();
   setTimeout(() => { if (!ui.openingDone && clock.live) ui.endOpening(); }, 12000);

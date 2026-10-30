@@ -142,9 +142,8 @@ export class Globe {
   private async buildEarth() {
     const loader = new THREE.TextureLoader();
     const month = new Date().getUTCMonth() + 1;
-    // Seasonal backdrop (Blue Marble NG, 2004). Only some months shipped so far; pick the nearest.
-    const have = [1, 2, 3, 10, 11, 12];
-    const nearest = have.reduce((a, b) => (Math.min(Math.abs(b - month), 12 - Math.abs(b - month)) < Math.min(Math.abs(a - month), 12 - Math.abs(a - month)) ? b : a));
+    // Seasonal backdrop (Blue Marble NG monthly composites from 2004), for the current month.
+    const nearest = month;
     const res = this.tier === 'low' ? '2k' : '4k';
     const [day, night] = await Promise.all([
       loader.loadAsync(`/textures/day-${String(nearest).padStart(2, '0')}-${res}.jpg`),

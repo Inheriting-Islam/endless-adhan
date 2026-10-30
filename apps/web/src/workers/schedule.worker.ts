@@ -4,8 +4,19 @@
 import { DataUtils } from 'three';
 import { computeDayBatch, SLOTS, UNAVAILABLE } from '@schedule/batch.ts';
 import { PROFILE_INDEX } from '@schedule/profiles.ts';
+import { isRamadanNight } from '@schedule/hijri.ts';
 
 const DAY = 86_400_000;
+
+/** Ramadan mask (Umm al-Qura calendar, local day by longitude), bucketed per degree: Intl per point would be slow. */
+function ramadanMask(lon: ArrayLike<number>, dayMs: number) {
+  const bucket = new Uint8Array(361);
+  for (let b = 0; b <= 360; b++) bucket[b] = isRamadanNight(dayMs, b - 180) ? 1 : 0;
+  if (!bucket.some((v) => v)) return undefined;
+  const m = new Uint8Array(lon.length);
+  for (let i = 0; i < lon.length; i++) m[i] = bucket[Math.round(lon[i]! + 180)]!;
+  return m;
+}
 const P5 = [0, 2, 3, 4, 5] as const; // fajr, dhuhr, asr, maghrib, isha
 const FIELD_W = 720, FIELD_H = 360;
 const HALF_NONE = 65000;
@@ -27,7 +38,7 @@ function fieldFor(dayMs: number, grid: Uint8Array) {
   // One RGBA16F texture per prayer: R,G,B = day D-1, D, D+1 as local-solar minutes; A = land mask.
   const tex = P5.map(() => new Uint16Array(n * 4));
   for (let d = -1; d <= 1; d++) {
-    const { times } = computeDayBatch(lat, lon, prof, dayMs + d * DAY);
+    const { times } = computeDayBatch(lat, lon, prof, dayMs + d * DAY, { ramadan: ramadanMask(lon, dayMs + d * DAY) });
     for (let i = 0; i < n; i++) {
       const lonMin = lon[i]! * 4;
       for (let p = 0; p < 5; p++) {
@@ -70,7 +81,7 @@ function masjidSchedules(dayMs: number) {
   // Canonical index: all events of the 3 days, per prayer, sorted by minute (relative to D midnight).
   const evMin: Int32Array[] = [], evIdx: Int32Array[] = [];
   const counts = new Int32Array(5);
-  const all = [-1, 0, 1].map((d) => computeDayBatch(m.lat, m.lon, m.profile, dayMs + d * DAY).times);
+  const all = [-1, 0, 1].map((d) => computeDayBatch(m.lat, m.lon, m.profile, dayMs + d * DAY, { ramadan: ramadanMask(m.lon, dayMs + d * DAY) }).times);
   for (let p = 0; p < 5; p++) { evMin.push(new Int32Array(n * 3)); evIdx.push(new Int32Array(n * 3)); }
   for (let di = 0; di < 3; di++) {
     const t = all[di]!, shift = (di - 1) * 1440;

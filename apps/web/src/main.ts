@@ -2,12 +2,15 @@ import './styles.css';
 import { Globe, PRAYER_COLORS, PRAYER_NAMES } from './globe/globe.ts';
 import { MasjidLayer, loadMasjids, type MasjidData } from './globe/masjids.ts';
 import { QiblaLines } from './globe/qibla.ts';
+import { Landmarks } from './globe/landmarks.ts';
 import { clock } from './clock.ts';
 import { subsolar, guessHomeLon, toXYZ, fromXYZ, distanceKm } from './geo.ts';
 import { LiveIndex, type CityRow } from './live.ts';
 import { computeDay } from '@schedule/engine.ts';
 import { PROFILE_LIST, profileIndexForCountry } from '@schedule/profiles.ts';
 import { initUI, ui } from './ui/ui.ts';
+import { isRamadan } from '@schedule/hijri.ts';
+import { setRamadanView, ramadanView } from './ui/i18n.ts';
 import { Listener } from './audio/listen.ts';
 import * as THREE from 'three/webgpu';
 
@@ -34,6 +37,7 @@ export const app = {
   masjids: null as MasjidData | null,
   layer: null as MasjidLayer | null,
   qibla: null as QiblaLines | null,
+  landmarks: null as Landmarks | null,
   live: null as LiveIndex | null,
   cities: [] as CityRow[],
   home: null as null | { name: string; cc: string; country: string; lat: number; lon: number; tz: string },
@@ -61,11 +65,12 @@ async function boot() {
   if (q.has('skip') || q.has('screen')) ui.skipOpening();
   if (q.has('screen')) import('./ui/screen.ts').then((m) => m.startScreen(app, q));
 
-  const [grid, masjids, cities, tzCities] = await Promise.all([
+  const [grid, masjids, cities, tzCities, landmarks] = await Promise.all([
     fetch('/data/profile-grid.bin').then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
     loadMasjids(),
     fetch('/data/cities.json').then((r) => r.json()),
     fetch('/data/tz-cities.json').then((r) => r.json()),
+    fetch('/data/landmarks.json').then((r) => r.json()),
   ]);
   app.cities = cities.map((c: any[]) => ({ name: c[0], cc: c[1], country: c[2], lat: c[3], lon: c[4], pop: c[5], n: c[6], tz: c[7] }));
   app.masjids = masjids;
@@ -79,6 +84,8 @@ async function boot() {
   const maxPts = globe.tier === 'high' ? 400_000 : globe.tier === 'medium' ? 200_000 : 90_000;
   app.layer = new MasjidLayer(globe.scene, masjids, maxPts);
   app.qibla = new QiblaLines(globe.scene);
+  app.landmarks = new Landmarks(landmarks, globe.camera, globe.renderer.domElement);
+  app.landmarks.onPick = (l) => ui.openLandmark(l);
 
   await ask({ kind: 'loadMasjids', data: { lat: masjids.lat, lon: masjids.lon, profile: masjids.profile, city: masjids.city, nCities: masjids.nCities } });
 
@@ -117,6 +124,7 @@ function frame(grid: Uint8Array) {
   if (layer && app.schedDay > 0) layer.uNow.value = (now - app.schedDay) / 60000;
   if (layer) layer.uDist.value = globe.camera.position.length();
   app.qibla?.update(globe.camera.position.length());
+  app.landmarks?.update();
   ui.frame(now);
 }
 
@@ -125,6 +133,10 @@ function tick() {
   ui.updateClock(clock.now());
   if (!live || !masjids) return;
   const nowMin = nowMinRel(live.dayMs);
+  // Ramadan presentation (Umm al-Qura at the view centre; local announcements may differ by a day).
+  const cp = app.globe.camera.position, c = fromXYZ(cp.x, cp.y, cp.z);
+  const ram = isRamadan(clock.now(), c.lon);
+  if (ram !== ramadanView) { setRamadanView(ram); document.body.classList.toggle('ramadan', ram); ui.setRamadan(ram); }
   const by = live.enteringByPrayer(nowMin);
   ui.setCounter(by);
   const recent = live.recentCities(nowMin, 4);

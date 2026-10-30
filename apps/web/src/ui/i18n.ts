@@ -16,6 +16,8 @@ const S = {
     sample: 'Sample voice, not this masjid’s own muezzin', own: 'This masjid’s muezzin',
     began: (p: string) => `Calculated ${p} began`, inTime: (p: string, h: number, m: number) => `${p} in ${h ? `${h}h ` : ''}${m}m`,
     prayers: ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'],
+    ramadan: ['Fajr · end of suḥūr', 'Dhuhr', 'Asr', 'Maghrib · iftar', 'Isha'],
+    ramadanChip: 'Ramadan · calculated times',
   },
   ar: {
     wordmark: 'الأذان الذي لا ينقطع',
@@ -29,6 +31,8 @@ const S = {
     sample: 'صوتٌ نموذجي، وليس مؤذّنَ هذا المسجد', own: 'مؤذّن هذا المسجد',
     began: (p: string) => `دخل وقتُ ${p} المحسوب`, inTime: (p: string, h: number, m: number) => `${p} بعد ${h ? `${h} س ` : ''}${m} د`,
     prayers: ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'],
+    ramadan: ['الفجر · نهاية السحور', 'الظهر', 'العصر', 'المغرب · الإفطار', 'العشاء'],
+    ramadanChip: 'رمضان · أوقات محسوبة',
   },
 };
 
@@ -41,7 +45,9 @@ export let lang: Lang = (() => {
 })();
 
 export const t = () => S[lang];
-export const pn = (p: number) => S[lang].prayers[p] ?? '';
+export let ramadanView = false;
+export const setRamadanView = (v: boolean) => (ramadanView = v);
+export const pn = (p: number) => (ramadanView ? S[lang].ramadan[p] : S[lang].prayers[p]) ?? '';
 export const num = (n: number) => n.toLocaleString(lang === 'ar' ? 'ar-u-nu-arab' : undefined);
 
 const STATIC: [string, keyof typeof S.en][] = [

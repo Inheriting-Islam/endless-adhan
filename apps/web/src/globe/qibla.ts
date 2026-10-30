@@ -46,7 +46,7 @@ export class QiblaLines {
       const ang = A.angleTo(B);
       if (ang < 0.5 * DEG || ang > 178 * DEG) continue; // near-antipodal: direction is ill-defined
       const c = this.colors[prayer] ?? this.colors[1]!;
-      const lift = Math.min(0.035, ang * 0.025);
+      const lift = Math.min(0.01, ang * 0.01);
       for (let s = 0; s < SEG; s++) {
         for (const [k, out] of [[s, p0], [s + 1, p1]] as const) {
           const t = k / SEG;

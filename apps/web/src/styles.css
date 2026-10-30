@@ -222,3 +222,17 @@ html[dir="rtl"] .masjid, html[dir="rtl"] .how { right: auto; left: var(--gutter)
 html[dir="rtl"] .credit { left: auto; right: var(--gutter); }
 html[dir="rtl"] .close { right: auto; left: 12px; }
 html[dir="rtl"] .opening-line, html[dir="rtl"] .counter-num { font-family: 'Amiri', var(--serif); }
+
+.ramadan-chip { position: fixed; top: 22px; left: 50%; transform: translateX(-50%); z-index: 6; border-color: rgba(240,96,126,0.6); color: #ffc2cf; }
+@media (max-width: 760px) { .ramadan-chip { top: 128px; } }
+
+/* Landmark masjids */
+.landmarks { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+.lm { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 0; background: none; border: 0;
+  pointer-events: auto; color: rgba(248, 236, 210, 0.92); font-size: 12px; letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 1px 6px #000, 0 0 2px #000; transition: opacity 0.4s; }
+.lm-dot { width: 7px; height: 7px; transform: rotate(45deg); background: var(--gold-soft); box-shadow: 0 0 8px var(--gold); flex: none; }
+.lm:hover .lm-name, .lm:focus-visible .lm-name { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+body.opening-active .landmarks, body.screen-mode .landmarks, body.listening .landmarks { opacity: 0; }
+.landmarks { transition: opacity 1s; }
+.m-photo { width: calc(100% + 44px); margin: -22px -22px 14px; height: 170px; object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; display: block; }
+.m-photo-credit { font-size: 10.5px; color: var(--muted); margin: -10px 0 12px; }
