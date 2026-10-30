@@ -18,9 +18,10 @@ It is an Inheriting Islam product (not Musayyir client work). It is free to use.
 | 08 | [Build plan](docs/08-BUILD-PLAN.md) | Workstreams, milestones, acceptance tests, launch |
 | 09 | [Risks and decisions](docs/09-RISKS.md) | What could sink it, and the decisions Hamza needs to make |
 | 10 | [Codex validation](docs/10-CODEX-VALIDATION.md) | The independent review and what changed because of it |
+| 11 | [Build status](docs/11-BUILD-STATUS.md) | What's built, how to run it, what's left |
 
 Raw research and Codex output go in `research/`.
 
 ## Status
 
-Planning only, revised after an independent Codex review (30 Oct 2026). No code yet, no domain bought, nothing published. Next step: the week-1 spikes in 08.
+Working prototype of Release 1, built on 30–31 Oct 2026: live globe, 292,224 OSM masjids, canonical prayer engine (106 tests), counter, ticker, landmarks, listening, share cards, wall screen, Arabic, Ramadan, fallback. Not deployed; no domain bought. See [docs/11-BUILD-STATUS.md](docs/11-BUILD-STATUS.md). Run with `npm install && npm run dev`.
