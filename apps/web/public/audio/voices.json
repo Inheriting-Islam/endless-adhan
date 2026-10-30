@@ -1,0 +1,26 @@
+[
+  {
+    "id": "dev-commons",
+    "src": "/audio/dev-commons.ogg",
+    "srcAac": "/audio/dev-commons.m4a",
+    "credit": "Development placeholder · recording by Adam-synagda, Wikimedia Commons (CC0)",
+    "sample": true,
+    "fajr": false,
+    "licence": "CC0",
+    "phrases": [
+      0.89,
+      18.01,
+      31.65,
+      43.74,
+      58.6,
+      69.98,
+      82.78,
+      91.94,
+      102.41,
+      112.59,
+      123.39,
+      138.38
+    ],
+    "addedAt": "2026-10-30"
+  }
+]

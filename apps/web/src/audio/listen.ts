@@ -14,20 +14,18 @@ export interface Voice {
   phrases?: number[];
 }
 
-/** Voices available now. Hamza's recording replaces the development placeholder when it exists. */
-export const VOICES: Voice[] = [
-  {
-    id: 'dev-commons',
-    src: '/audio/dev-commons.ogg',
-    srcAac: '/audio/dev-commons.m4a',
-    credit: 'Development placeholder · recording by Adam-synagda, Wikimedia Commons (CC0)',
-    sample: true,
-    licence: 'CC0',
-    fajr: false,
-    // Auto-detected from pauses (12 segments = the 12 phrases); to be checked by ear.
-    phrases: [0.89, 18.0, 31.64, 43.74, 58.6, 69.98, 82.77, 91.93, 102.4, 112.59, 123.39, 138.38],
-  },
-];
+/** Voices registered by pipeline/add_voice.mjs (apps/web/public/audio/voices.json). */
+let voices: Voice[] = [];
+export async function loadVoices() {
+  try { voices = await (await fetch('/audio/voices.json')).json(); } catch { voices = []; }
+  return voices;
+}
+/** Prefer a named (non-sample) voice; use a Fajr recording for Fajr when one exists. */
+export function pickVoice(isFajr: boolean): Voice | null {
+  const pool = voices.filter((v) => v.fajr === isFajr);
+  const any = pool.length ? pool : voices.filter((v) => !v.fajr);
+  return any.find((v) => !v.sample) ?? any[0] ?? voices[0] ?? null;
+}
 
 export class Listener {
   private ctx: AudioContext | null = null;

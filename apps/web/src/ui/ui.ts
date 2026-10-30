@@ -2,7 +2,7 @@
 // DOM layer: opening, counter, ticker, next prayer, timeline, listening captions, masjid card, explain panel.
 import { clock } from '../clock.ts';
 import { PRAYER_COLORS, PRAYER_NAMES } from '../globe/globe.ts';
-import { VOICES } from '../audio/listen.ts';
+import { loadVoices, pickVoice } from '../audio/listen.ts';
 import { computeDay } from '@schedule/engine.ts';
 import { PROFILE_LIST } from '@schedule/profiles.ts';
 import { distanceKm, qiblaBearing, fromXYZ } from '../geo.ts';
@@ -253,8 +253,9 @@ async function startListening(target?: { idx: number; prayer: number }) {
       if (score < bd) { bd = score; pick = e; }
     }
   }
-  const voice = VOICES[0]!;
   const prayer = pick?.prayer ?? 1;
+  const voice = pickVoice(prayer === 0);
+  if (!voice) return;
   const city = pick ? (A.cities[masjids.city[pick.idx]] ?? nearestCity(masjids.lat[pick.idx], masjids.lon[pick.idx])) : null;
   currentListen = pick ? { idx: pick.idx, prayer, city } : null;
   A.focus = currentListen;
@@ -264,7 +265,9 @@ async function startListening(target?: { idx: number; prayer: number }) {
   $('capTrans').textContent = 'God is the Greatest, God is the Greatest';
   const cr = $('voiceCredit');
   cr.hidden = false;
-  cr.innerHTML = `<div>Voice: ${esc(voice.credit)}</div><div class="sample">${voice.sample ? tr().sample : tr().own}</div>` +
+  // "This masjid's muezzin" only when the recording is linked to this exact masjid (stable id); otherwise it's a sample.
+  const own = !!(pick && (voice as any).masjidId && (voice as any).masjidId === (await import('../ids.ts').then((m) => m.stableIdOf(pick!.idx))));
+  cr.innerHTML = `<div>Voice: ${esc(voice.credit)}</div><div class="sample">${own ? tr().own : tr().sample}</div>` +
     (city ? `<div class="where">${tr().began(pn(prayer))} · ${esc(city.name)}</div>` : '');
   try {
     await listener.play(voice, prayer === 0);
@@ -385,6 +388,7 @@ export function initUI(app: any) {
   import('../main.ts').then((m) => (main = m));
 
   applyLang(lang);
+  loadVoices();
   $('langBtn').onclick = () => { applyLang(lang === 'ar' ? 'en' : 'ar'); A.landmarks?.setLang(lang === 'ar'); A.listener.onState(A.listener.playing); $('tickerList').dataset.key = ''; };
   $('openingListen').onclick = () => { ui.endOpening(); startListening(); };
   $('openingEnter').onclick = () => ui.endOpening();
