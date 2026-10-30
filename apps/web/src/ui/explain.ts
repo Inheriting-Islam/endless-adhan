@@ -41,12 +41,12 @@ export function countHTML(A: any) {
   }
   return `
   <h3>How we count</h3>
-  <p>The number is how many mapped places of worship entered a <strong>calculated</strong> prayer time within the last ${ENTER_WINDOW} minutes.</p>
+  <p>The number is how many distinct mapped places of worship entered a prayer time within the last ${ENTER_WINDOW} minutes. Where an official authority publishes a timetable we use it (JAKIM in Malaysia, MUIS in Singapore, the Ministry of Habous in Morocco, the London Unified Prayer Timetable); everywhere else the time is <strong>calculated</strong> from the sun with the country’s usual method. Each masjid card says which.</p>
   <div class="legend">${by}</div>
   <h4>What it includes</h4>
   <p>Every place tagged in OpenStreetMap as a Muslim place of worship, plus buildings mapped as mosques whose current use isn’t confirmed (shown dimmer). Duplicates are merged where a point and a building clearly describe the same masjid; uncertain pairs are kept and listed for review.</p>
   <h4>What it doesn’t mean</h4>
   <p>It doesn’t count adhāns actually being called or people praying. Masjids often call the adhān at their own scheduled time. The count is the same whatever you’re looking at: it is computed from the full dataset, not from what’s drawn on screen.</p>
   <h4>How times are calculated</h4>
-  <p>From the sun’s position for each masjid’s location, using a country preset (for example Umm al-Qura in Saudi Arabia, Diyanet in Türkiye, JAKIM in Malaysia, ISNA in North America). Near the poles, where twilight never ends in summer, a high-latitude rule applies. Official timetables, where authorities publish them, will replace the presets.</p>`;
+  <p>From the sun’s position for each masjid’s location, using a country preset (for example Umm al-Qura in Saudi Arabia, Diyanet in Türkiye, JAKIM in Malaysia, ISNA in North America). Near the poles, where twilight never ends in summer, a high-latitude rule applies. Official timetables replace the presets where we have them (Malaysia, Singapore, Morocco, London so far; Türkiye and Algeria next).</p>`;
 }

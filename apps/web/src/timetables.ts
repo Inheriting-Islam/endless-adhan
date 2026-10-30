@@ -2,6 +2,7 @@
 // Data: /data/timetables/zones.json (combined zone table), assign.bin (Int16 per masjid → zone, -1 = formula),
 // and one <authority>.json per authority with times as minutes after LOCAL midnight (zone × day × 6).
 // Pure helpers here are shared with the schedule worker; timetableFor() is the main-thread entry point.
+import { dataUrl, manifest } from './data.ts';
 
 export const TT_PRAYERS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 export type TtPrayer = (typeof TT_PRAYERS)[number];
@@ -24,6 +25,8 @@ export interface AuthorityTimetable {
 export interface ZoneTable {
   masjids: number;
   masjidData: string;
+  /** manifest.build of the masjids.bin the assignment was made for. */
+  masjidBuild: string | null;
   authorities: Record<string, { file: string; label?: string; source: string; tz: string; from: string; days: number; assigned: number }>;
   zones: { authority: string; id: string; name: string; lat: number; lon: number; z: number }[];
 }
@@ -104,17 +107,26 @@ export interface TimetableHit {
   times: Record<TtPrayer, number>;
 }
 
-let base = '/data/timetables/';
+let base = '';
 let index: Promise<{ zones: ZoneTable; assign: Int16Array } | null> | null = null;
 const docs = new Map<string, Promise<AuthorityTimetable>>();
 
-/** Optional: point the loader somewhere else (default /data/timetables/). */
+/** Optional: point the loader somewhere else (default: dataUrl('timetables/…'), pinned to the data build). */
 export function setTimetableBase(url: string) { base = url.endsWith('/') ? url : url + '/'; index = null; docs.clear(); }
+
+const url = (f: string) => (base ? base + f : dataUrl('timetables/' + f));
+
+/** True when the assignment was built for the masjids.bin the page loaded (same build id, else same count). */
+export function assignmentMatches(z: ZoneTable, assignLength: number): boolean {
+  if (assignLength !== z.masjids) return false;
+  const b = manifest?.build;
+  return !b || !z.masjidBuild || b === z.masjidBuild;
+}
 
 function loadIndex() {
   index ??= Promise.all([
-    fetch(base + 'zones.json').then((r) => (r.ok ? r.json() : null)),
-    fetch(base + 'assign.bin').then((r) => (r.ok ? r.arrayBuffer() : null)),
+    fetch(url('zones.json')).then((r) => (r.ok ? r.json() : null)),
+    fetch(url('assign.bin')).then((r) => (r.ok ? r.arrayBuffer() : null)),
   ]).then(([zones, buf]) => (zones && buf ? { zones: zones as ZoneTable, assign: new Int16Array(buf) } : null))
     .catch(() => null);
   return index;
@@ -123,7 +135,7 @@ function loadIndex() {
 export function loadAuthority(authority: string, file = `${authority}.json`): Promise<AuthorityTimetable> {
   let p = docs.get(authority);
   if (!p) {
-    p = fetch(base + file).then((r) => { if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`); return r.json(); });
+    p = fetch(url(file)).then((r) => { if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`); return r.json(); });
     docs.set(authority, p);
   }
   return p;
@@ -135,7 +147,7 @@ export function loadAuthority(authority: string, file = `${authority}.json`): Pr
  */
 export async function timetableFor(masjidIndex: number, dayMs: number): Promise<TimetableHit | null> {
   const ix = await loadIndex();
-  if (!ix || ix.assign.length !== ix.zones.masjids) return null; // stale build: data and assignment disagree
+  if (!ix || !assignmentMatches(ix.zones, ix.assign.length)) return null; // stale build: data and assignment disagree
   const g = ix.assign[masjidIndex] ?? -1;
   if (g < 0) return null;
   const zone = ix.zones.zones[g]!;
@@ -155,7 +167,7 @@ export async function timetableFor(masjidIndex: number, dayMs: number): Promise<
 /** Which timetable zone (if any) a masjid uses, without loading the authority file. */
 export async function timetableZoneOf(masjidIndex: number): Promise<{ authority: string; zoneId: string; zoneName: string } | null> {
   const ix = await loadIndex();
-  if (!ix || ix.assign.length !== ix.zones.masjids) return null;
+  if (!ix || !assignmentMatches(ix.zones, ix.assign.length)) return null;
   const g = ix.assign[masjidIndex] ?? -1;
   if (g < 0) return null;
   const z = ix.zones.zones[g]!;

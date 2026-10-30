@@ -296,3 +296,5 @@ body.opening-active .search, body.screen-mode .search, body.listening .search, b
 .viewing-bar { top: 70px; }
 .ramadan-chip { top: 112px; }
 @media (max-width: 760px) { .search { top: 56px; left: 16px; right: 120px; transform: none; width: auto; } .viewing-bar { top: 104px; } }
+
+.masjid a, .how a, .credit a, .m-photo-credit a { color: var(--gold-soft); text-underline-offset: 2px; }

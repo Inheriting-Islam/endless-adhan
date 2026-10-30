@@ -107,7 +107,7 @@ export function run() {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/web/public/data/manifest.json'), 'utf8'));
   fs.writeFileSync(path.join(OUT, 'assign.bin'), Buffer.from(out.buffer));
   fs.writeFileSync(path.join(OUT, 'zones.json'), JSON.stringify({
-    masjids: m.n, masjidData: manifest.data, built: new Date().toISOString(),
+    masjids: m.n, masjidData: manifest.data, masjidBuild: manifest.build ?? null, built: new Date().toISOString(),
     authorities: Object.fromEntries(Object.entries(docs).map(([a, d]) => [a, {
       file: `${a}.json`, label: d.label, source: d.source, tz: d.tz, from: d.from, days: d.days, assigned: count[a],
     }])),

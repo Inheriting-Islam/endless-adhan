@@ -29,17 +29,19 @@ let masjids: { lat: Float32Array; lon: Float32Array; profile: Uint8Array; city: 
 // Official authority timetables (docs/04 "Timetable profiles"): assigned masjids take the published times.
 let tt: { assign: Int16Array; zones: ZoneTable['zones']; docs: Map<string, AuthorityTimetable> } | null = null;
 
-async function loadTimetables(base: string) {
+async function loadTimetables(base: string, build?: string) {
   const b = new URL(base.endsWith('/') ? base : base + '/', self.location.href);
+  const at = (f: string) => { const u = new URL(f, b); if (build) u.searchParams.set('v', build); return u; };
   const [zones, buf] = await Promise.all([
-    fetch(new URL('zones.json', b)).then((r) => { if (!r.ok) throw new Error(`zones.json HTTP ${r.status}`); return r.json() as Promise<ZoneTable>; }),
-    fetch(new URL('assign.bin', b)).then((r) => { if (!r.ok) throw new Error(`assign.bin HTTP ${r.status}`); return r.arrayBuffer(); }),
+    fetch(at('zones.json')).then((r) => { if (!r.ok) throw new Error(`zones.json HTTP ${r.status}`); return r.json() as Promise<ZoneTable>; }),
+    fetch(at('assign.bin')).then((r) => { if (!r.ok) throw new Error(`assign.bin HTTP ${r.status}`); return r.arrayBuffer(); }),
   ]);
   const assign = new Int16Array(buf);
   if (masjids && assign.length !== masjids.lat.length) throw new Error(`timetable assignment is for ${assign.length} masjids, data has ${masjids.lat.length}: re-run npm run timetables`);
+  if (build && zones.masjidBuild && zones.masjidBuild !== build) throw new Error(`timetable assignment is for data build ${zones.masjidBuild}, page has ${build}: re-run npm run timetables`);
   const docs = new Map<string, AuthorityTimetable>();
   await Promise.all(Object.entries(zones.authorities).filter(([, a]) => a.assigned > 0).map(async ([name, a]) => {
-    const r = await fetch(new URL(a.file, b));
+    const r = await fetch(at(a.file));
     if (r.ok) docs.set(name, await r.json());
   }));
   tt = { assign, zones: zones.zones, docs };
@@ -203,8 +205,8 @@ self.onmessage = (e: MessageEvent) => {
       (self as unknown as Worker).postMessage({ id, ...r, ms },
         [r.slots.buffer, ...r.evMin.map((a) => a.buffer), ...r.evIdx.map((a) => a.buffer), r.cityEvents.buffer, r.source.buffer]);
     } else if (kind === 'loadTimetables') {
-      // { kind: 'loadTimetables', base?: '/data/timetables/' } → { ok, authorities: { name: { from, days } } }
-      loadTimetables(e.data.base ?? '/data/timetables/').then(
+      // { kind: 'loadTimetables', base?: '/data/timetables/', build?: manifest.build } → { ok, authorities: { name: { from, days } } }
+      loadTimetables(e.data.base ?? '/data/timetables/', e.data.build).then(
         (authorities) => (self as unknown as Worker).postMessage({ id, ok: true, authorities }),
         (err) => (self as unknown as Worker).postMessage({ id, error: String(err) }),
       );

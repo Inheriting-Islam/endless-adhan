@@ -105,6 +105,9 @@ async function boot() {
   ui.initSearch();
 
   await ask({ kind: 'loadMasjids', data: { lat: masjids.lat, lon: masjids.lon, profile: masjids.profile, city: masjids.city, nCities: masjids.nCities } });
+  // Official authority timetables (JAKIM, MUIS, Habous, London) override the formula for their masjids.
+  // A missing or stale assignment just leaves the formula in place.
+  await ask({ kind: 'loadTimetables', base: '/data/timetables/', build: man.build }).catch(() => null);
 
   // Bands draw in after the opening line (02 §1); immediate when the opening is skipped.
   const bandStart = performance.now() + (document.body.classList.contains('opening-active') ? 3800 : 0);
@@ -218,6 +221,7 @@ async function bootNo3D() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (tzCities[tz]) app.home = { name: tzCities[tz][0], cc: tzCities[tz][1], country: tzCities[tz][2], lat: tzCities[tz][3], lon: tzCities[tz][4], tz };
   await ask({ kind: 'loadMasjids', data: { lat: masjids.lat, lon: masjids.lon, profile: masjids.profile, city: masjids.city, nCities: masjids.nCities } });
+  await ask({ kind: 'loadTimetables', base: '/data/timetables/', build: (await initData()).build }).catch(() => null);
   const refresh = async () => {
     const day = Math.floor(clock.now() / DAY) * DAY;
     if (day === app.schedDay) return;

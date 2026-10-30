@@ -326,7 +326,14 @@ async function openMasjid(i: number, lm?: any) {
   // The timetable of the masjid's own local date (not the UTC date), with the same rules as the globe.
   const { times: t, date: localDay } = localDayTimetable(lat, lon, prof, now, tz ?? 'UTC');
   const polar = (t.flags & 4) !== 0;
-  const evs: [string, number][] = [['Fajr', t.fajr], [polar ? 'Sunrise (reference latitude)' : 'Sunrise', t.sunrise], ['Dhuhr', t.dhuhr], ['Asr', t.asr], ['Maghrib', t.maghrib], ['Isha', t.isha]];
+  let evs: [string, number][] = [['Fajr', t.fajr], [polar ? 'Sunrise (reference latitude)' : 'Sunrise', t.sunrise], ['Dhuhr', t.dhuhr], ['Asr', t.asr], ['Maghrib', t.maghrib], ['Isha', t.isha]];
+  // Official authority timetable for this masjid's local date, where we have one.
+  const official = await (await import('../timetables.ts')).timetableFor(i, Date.parse(`${localDay}T00:00:00Z`)).catch(() => null);
+  if (gen !== cardGen) return;
+  if (official) {
+    const o = official.times;
+    evs = [['Fajr', o.fajr], ['Sunrise', o.sunrise], ['Dhuhr', o.dhuhr], ['Asr', o.asr], ['Maghrib', o.maghrib], ['Isha', o.isha]];
+  }
   const began = prayerJustBegan(lat, lon, prof, now);
   const nowName = began ? began.name : '';
   const meta = await masjidMeta(i).catch(() => null);
@@ -354,9 +361,11 @@ async function openMasjid(i: number, lm?: any) {
   const cls = ['Active place of worship', 'Built as a mosque (current use unconfirmed)', 'Musallā (prayer space)'][masjids.cls[i]];
   const osm = meta?.[3] ? `https://www.openstreetmap.org/${({ n: 'node', w: 'way', r: 'relation' } as any)[meta[3][0]]}/${meta[3].slice(1)}` : '';
   $('mMeta').innerHTML = [
-    `${esc(localDay)} · source: calculated · ${esc(prof.label)}`,
-    calcNote(t.flags) ? `<strong>${esc(calcNote(t.flags))}</strong>` : '',
-    `<span title="${esc(prof.provenance ?? '')}">Method is a country preset; this masjid’s own timetable may differ.</span>`,
+    official
+      ? `${esc(localDay)} · source: <strong>official timetable</strong> · ${esc(official.label)}${official.zoneName ? ` (${esc(official.zoneName)})` : ''}${official.sourceUrl ? ` · <a href="${esc(official.sourceUrl)}" target="_blank" rel="noopener">source</a>` : ''}`
+      : `${esc(localDay)} · source: calculated · ${esc(prof.label)}`,
+    !official && calcNote(t.flags) ? `<strong>${esc(calcNote(t.flags))}</strong>` : '',
+    official ? '' : `<span title="${esc(prof.provenance ?? '')}">Method is a country preset; this masjid’s own timetable may differ.</span>`,
     `Qibla ${Math.round(qiblaBearing(lat, lon))}° from north`,
     `${cls}${osm ? ` · <a href="${osm}" target="_blank" rel="noopener">OpenStreetMap</a>` : ''}`,
     tz ? `Times shown in ${esc(tz.replace(/_/g, ' '))}` : '',

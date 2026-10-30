@@ -71,6 +71,8 @@ A library preset is **not** proof of current national practice. Each row below i
 
 Where an authority publishes timetables (JAKIM, MUIS, Diyanet, Habous, Algeria, and others found in M0), the pipeline **ingests them** per zone and date, and those points use the published times. A formula is used only where no timetable exists. A constant per-country offset can't reproduce seasonal twilight differences or zones, so we don't use one.
 
+**Ingested (31 Oct 2026, `npm run timetables`):** JAKIM (60 zones, to 31 Dec 2026; 2027 not yet published), MUIS (to 31 Dec 2026; Singapore Open Data Licence), London Unified Prayer Timetable (all of 2027, from londonsalahtimes.com; masjids within 35 km of central London), Habous (190 cities, October 2026 only: the portal publishes one month at a time). **Blocked:** Diyanet (API needs registration; public site WAF-blocked our client), Algeria (ministry site unreachable). Zone assignment, terms notes and the per-city comparison with our presets are in `pipeline/timetables/*` and `pipeline/out/timetable-vs-formula.md`. Habous times are converted with the ministry's declared GMT offset because older tzdata still has Africa/Casablanca at UTC+1.
+
 ## ʿAṣr
 
 - From the profile (Diyanet: first shadow; South Asian profiles: Ḥanafī, twice the shadow; most others: first shadow).

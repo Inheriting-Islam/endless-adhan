@@ -229,7 +229,7 @@ export async function run() {
     districts: map.districts.map(({ wkt, ...d }) => d), refs: map.refs, special: map.special, ungeocoded: map.missed,
   }, null, 1));
   console.log(`jakim: ${map.districts.length} districts, ${map.districts.length - unmatched.length} matched to one zone; ambiguous/unmatched: ${unmatched.map((d) => `${d.name}[${d.state}:${d.zones.join('/')}]`).join(', ')}`);
-  console.log(`jakim: ungeocoded zone tokens: ${map.missed.join(', ') || 'none'}`);
+  console.log(`jakim: ${map.missed.length} zone-description tokens not geocoded as places (fine where the district matched; listed in pipeline/out/jakim-zone-map.json)`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) await run();
