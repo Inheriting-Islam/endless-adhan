@@ -272,3 +272,8 @@ body.opening-active #stage { opacity: 0; animation: earthIn 3.2s ease 1.2s forwa
 .dayart-inner { position: relative; padding: 18px; max-width: min(96vw, 1400px); display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
 .dayart-canvas { width: 100%; height: auto; border-radius: 10px; display: block; }
 body.no-3d #dayArtBtn { display: inline-block; }
+/* While a voice plays, the timeline steps aside: one calm, focused moment */
+body.listening .timeline { opacity: 0; pointer-events: none; transform: translate(-50%, 30px); transition: opacity 0.8s, transform 0.8s; }
+body.listening .caption { bottom: 48px; }
+body.listening .credit { bottom: 28px; }
+@media (max-width: 760px) { body.listening .caption { bottom: 70px; } }
