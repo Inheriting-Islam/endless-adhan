@@ -416,6 +416,7 @@ export function initUI(app: any) {
     toggle('coverageToggle', (on) => (A.globe.uCoverage.value = on ? 1 : 0), false);
   });
   $('howToggle').onclick = () => openHow();
+  $('dayArtBtn').onclick = async () => (await import('./dayArt.ts')).openDayArt(A);
   $('shareBtn').onclick = async () => {
     const b = $('shareBtn');
     b.textContent = 'Preparing…';

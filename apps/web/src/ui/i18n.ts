@@ -10,7 +10,7 @@ const S = {
     listen: 'Listen', stop: 'Stop', enter: 'Enter without sound',
     now: 'Now', next: 'Your next prayer',
     counter: 'mapped masjids entering their calculated prayer time now',
-    howCount: 'How we count', qibla: 'Qibla', coverage: 'Coverage', how: 'What am I looking at?', share: 'Share this moment',
+    howCount: 'How we count', qibla: 'Qibla', coverage: 'Coverage', how: 'What am I looking at?', share: 'Share this moment', dayArt: 'A day of prayer',
     lang: 'العربية', returnNow: 'Return to now', waiting: 'Waiting for the next prayer time…',
     listenHere: 'Listen here', orbit: 'Back to orbit',
     sample: 'Sample voice, not this masjid’s own muezzin', own: 'This masjid’s muezzin',
@@ -25,7 +25,7 @@ const S = {
     listen: 'استمع', stop: 'إيقاف', enter: 'الدخول دون صوت',
     now: 'الآن', next: 'صلاتك القادمة',
     counter: 'عددُ المساجد على الخريطة التي يدخل وقتُ صلاتها المحسوب الآن',
-    howCount: 'كيف نعدّ', qibla: 'القبلة', coverage: 'التغطية', how: 'ما الذي أراه؟', share: 'شارك هذه اللحظة',
+    howCount: 'كيف نعدّ', qibla: 'القبلة', coverage: 'التغطية', how: 'ما الذي أراه؟', share: 'شارك هذه اللحظة', dayArt: 'يومٌ من الصلاة',
     lang: 'English', returnNow: 'العودة إلى الآن', waiting: 'في انتظار دخول وقت الصلاة التالية…',
     listenHere: 'استمع هنا', orbit: 'العودة إلى المدار',
     sample: 'صوتٌ نموذجي، وليس مؤذّنَ هذا المسجد', own: 'مؤذّن هذا المسجد',
@@ -52,7 +52,7 @@ export const num = (n: number) => n.toLocaleString(lang === 'ar' ? 'ar-u-nu-arab
 
 const STATIC: [string, keyof typeof S.en][] = [
   ['wordmark', 'wordmark'], ['howCount', 'howCount'], ['qiblaToggle', 'qibla'], ['coverageToggle', 'coverage'],
-  ['howToggle', 'how'], ['shareBtn', 'share'], ['langBtn', 'lang'], ['returnNow', 'returnNow'], ['openingEnter', 'enter'],
+  ['howToggle', 'how'], ['shareBtn', 'share'], ['dayArtBtn', 'dayArt'], ['langBtn', 'lang'], ['returnNow', 'returnNow'], ['openingEnter', 'enter'],
   ['mListen', 'listenHere'], ['mOrbit', 'orbit'], ['counterLabel', 'counter'],
 ];
 
