@@ -68,7 +68,7 @@ for (const d of DEVICES.filter((x) => !ONLY || x.name === ONLY)) {
     // Layout checks: horizontal overflow and overlapping fixed UI boxes.
     const layout = await page.evaluate(() => {
       const overflowX = document.documentElement.scrollWidth > innerWidth + 1;
-      const sel = ['.wordmark', '.next', '.ticker', '.counter', '.timeline', '.listen', '.toggles', '.search', '.viewing-bar', '.caption', '.credit', '.masjid', '.ramadan-chip'];
+      const sel = ['.wordmark', '.from-ii', '.next', '.ticker', '.counter', '.timeline', '.listen', '.toggles', '.search', '.viewing-bar', '.caption', '.credit', '.masjid', '.ramadan-chip'];
       const boxes = sel.map((s) => { const e = document.querySelector(s); if (!e || e.hidden) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || +cs.opacity < 0.05 || cs.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return r.width && r.height ? { s, r: [r.left, r.top, r.right, r.bottom] } : null; }).filter(Boolean);
       const overlaps = [];
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {

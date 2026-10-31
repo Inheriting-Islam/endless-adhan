@@ -12,7 +12,7 @@ export async function startScreen(A: any, q: URLSearchParams) {
   document.body.classList.add('screen-mode');
   const panel = document.createElement('section');
   panel.className = 'screen-panel';
-  panel.innerHTML = `<div class="sc-count" id="scCount">—</div><div class="sc-rule"></div><ol class="sc-times" id="scTimes"></ol><div class="sc-name" id="scName"></div><div class="sc-note" id="scNote"></div>`;
+  panel.innerHTML = `<div class="sc-count" id="scCount">—</div><div class="sc-rule"></div><ol class="sc-times" id="scTimes"></ol><div class="sc-name" id="scName"></div><div class="sc-note" id="scNote"></div><div class="sc-foot">The Endless Adhān · from Inheriting Islam · free for every masjid</div>`;
   document.body.appendChild(panel);
 
   for (let k = 0; k < 200 && !A.masjids; k++) await new Promise((r) => setTimeout(r, 100));

@@ -11,7 +11,7 @@ const S = {
     now: 'Now', next: 'Your next prayer',
     counter: 'mapped masjids entering their prayer time now',
     howCount: 'How we count', qibla: 'Qibla', coverage: 'Coverage', how: 'What am I looking at?', share: 'Share this moment', dayArt: 'A day of prayer',
-    lang: 'العربية', returnNow: 'Return to now', search: 'Find a city or masjid', waiting: 'Waiting for the next prayer time…',
+    lang: 'العربية', returnNow: 'Return to now', search: 'Find a city or masjid', from: 'from Inheriting Islam', learn: 'Learn to recite the adhān and the Qur’an: free classes', nextOne: 'Listen to the next one?', screenOffer: 'Put this on your masjid’s screen, free', screenFoot: 'Free for every masjid', waiting: 'Waiting for the next prayer time…',
     listenHere: 'Listen here', orbit: 'Back to orbit',
     sample: 'Sample voice, not this masjid’s own muezzin', own: 'This masjid’s muezzin',
     began: (p: string) => `Calculated ${p} began`, inTime: (p: string, h: number, m: number) => `${p} in ${h ? `${h}h ` : ''}${m}m`,
@@ -26,7 +26,7 @@ const S = {
     now: 'الآن', next: 'صلاتك القادمة',
     counter: 'عددُ المساجد على الخريطة التي يدخل وقتُ صلاتها الآن',
     howCount: 'كيف نعدّ', qibla: 'القبلة', coverage: 'التغطية', how: 'ما الذي أراه؟', share: 'شارك هذه اللحظة', dayArt: 'يومٌ من الصلاة',
-    lang: 'English', returnNow: 'العودة إلى الآن', search: 'ابحث عن مدينة أو مسجد', waiting: 'في انتظار دخول وقت الصلاة التالية…',
+    lang: 'English', returnNow: 'العودة إلى الآن', search: 'ابحث عن مدينة أو مسجد', from: 'من Inheriting Islam', learn: 'تعلّم الأذان وتلاوة القرآن: دروس مجانية', nextOne: 'الاستماع إلى الأذان التالي؟', screenOffer: 'اعرضه على شاشة مسجدك مجانًا', screenFoot: 'مجاني لكل مسجد', waiting: 'في انتظار دخول وقت الصلاة التالية…',
     listenHere: 'استمع هنا', orbit: 'العودة إلى المدار',
     sample: 'صوتٌ نموذجي، وليس مؤذّنَ هذا المسجد', own: 'مؤذّن هذا المسجد',
     began: (p: string) => `دخل وقتُ ${p} المحسوب`, inTime: (p: string, h: number, m: number) => `${p} بعد ${h ? `${h} س ` : ''}${m} د`,
@@ -77,6 +77,8 @@ export function applyLang(l: Lang) {
   document.title = l === 'ar' ? 'الأذان الذي لا ينقطع' : 'The Endless Adhān';
   const lt = document.getElementById('listenText');
   if (lt && !document.querySelector('.listen.playing')) lt.textContent = S[l].listen;
+  const fr = document.getElementById('fromII');
+  if (fr) fr.textContent = S[l].from;
   const si = document.getElementById('searchInput') as HTMLInputElement | null;
   if (si) si.placeholder = S[l].search;
 }

@@ -382,7 +382,8 @@ async function openMasjid(i: number, lm?: any) {
     `${cls}${osm ? ` · <a href="${osm}" target="_blank" rel="noopener">OpenStreetMap</a>` : ''}`,
     tz ? `Times shown in ${esc(tz.replace(/_/g, ' '))}` : '',
     `<a href="#" id="mScreen">Open wall screen for this masjid</a>`,
-  ].filter(Boolean).join('<br>');
+  ].filter(Boolean).join('<br>') +
+    `<div class="m-offer"><a href="https://inheritingislam.com/contact/?topic=masjid-screen&amp;masjid=${encodeURIComponent(name)}" target="_blank" rel="noopener">${tr().screenOffer} →</a></div>`;
   $('mScreen').onclick = async (e) => {
     e.preventDefault();
     const id = await (await import('../ids.ts')).stableIdOf(i);
@@ -452,7 +453,7 @@ export function initUI(app: any) {
   };
   A.listener.onEnd = () => {
     $('capTranslit').textContent = '';
-    $('capTrans').innerHTML = `<button class="link-btn" id="nextListen" type="button">Listen to the next one?</button>`;
+    $('capTrans').innerHTML = `<div class="end-links"><button class="link-btn" id="nextListen" type="button">${tr().nextOne}</button><a href="https://inheritingislam.com/quran/" target="_blank" rel="noopener">${tr().learn}</a></div>`;
     $('nextListen').onclick = () => startListening();
     setTimeout(() => { if (!A.listener.playing) stopListening(); }, 12000);
   };

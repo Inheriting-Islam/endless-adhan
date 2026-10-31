@@ -373,3 +373,21 @@ body.card-open .toggles { opacity: 0; pointer-events: none; }
   body.listening .toggles { opacity: 0; pointer-events: none; }
   body.card-open .counter { opacity: 0; pointer-events: none; }
 }
+
+/* "from Inheriting Islam" mark under the wordmark */
+.from-ii { position: fixed; top: calc(var(--gutter) + 26px); left: var(--gutter); z-index: 5; font-size: 11px; letter-spacing: 0.08em; color: rgba(243,239,230,0.5); text-decoration: none; }
+.from-ii:hover { color: var(--gold-soft); }
+html[dir="rtl"] .from-ii { left: auto; right: var(--gutter); }
+body.opening-active .from-ii, body.screen-mode .from-ii, body.listening .from-ii { opacity: 0; pointer-events: none; }
+.from-ii { transition: opacity 1.6s ease 0.2s; }
+@media (max-width: 760px) { .from-ii { top: 32px; font-size: 10px; } }
+.end-links { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.end-links a { color: var(--gold-soft); font-size: 14px; }
+.m-offer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+.m-offer a { color: var(--gold-soft); }
+.sc-foot { margin-top: 1vh; color: var(--muted); font-size: clamp(10px, 0.8vw, 14px); letter-spacing: 0.04em; }
+html[dir="rtl"] .from-ii { top: calc(var(--gutter) + 40px); }
+@media (max-width: 760px) { html[dir="rtl"] .from-ii { top: 44px; } html[dir="rtl"] .search { top: 74px; } }
+html[dir="rtl"] .from-ii { top: calc(var(--gutter) + 48px); }
+@media (max-width: 760px) { html[dir="rtl"] .from-ii { top: 50px; } html[dir="rtl"] .search { top: 78px; } }
+@media (max-width: 1100px) { body.card-open .listen { opacity: 0; pointer-events: none; } }
