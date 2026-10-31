@@ -8,7 +8,7 @@
 
 - Muslims now live along every longitude, so the five prayers form bands of time that sweep west around the Earth without stopping. Almost no one has ever *seen* that. Once you see it, you can't forget it.
 - The browser can finally do it properly. WebGPU lets us draw hundreds of thousands of masjids, each lighting up on its own schedule, smoothly in a browser. Photoreal 3D map tiles let us fly from orbit to a real street. Web Audio places sound in 3D around the listener.
-- It is a flagship for Inheriting Islam: one link that shows what the house can build, and that points people to First Adhān, Itqān, the Qur'an classes and MasjidBuilder.
+- It is a flagship for Inheriting Islam: one link that shows what the house can build, and that points people to First Adhān, Itqān, the Qur'an classes.
 
 ## Who it's for
 

@@ -43,7 +43,6 @@ Removal: a masjid can withdraw a recording at any time; it is removed from the s
 - Offline-tolerant: a service worker caches the app and the masjid's data; it runs from cache if the network drops and resyncs when it's back.
 - **One reliability contract:** it runs ≥ 72 h with no reload. A watchdog reloads only on a detected fault (frozen frame, device loss, memory over budget), never on a fixed timer. ("ʿIshāʾ + 2 h" doesn't work in Ramadan or at high latitudes.)
 - Hardware: test and list only the sticks/boxes we have actually soak-tested.
-- Ties into MasjidBuilder: a MasjidBuilder site can embed the same screen and times.
 
 ## Live presence
 

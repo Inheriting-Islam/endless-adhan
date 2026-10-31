@@ -68,7 +68,7 @@ Built during and after Ramadan, with the live site as the testbed.
 | Milestone | Window | Contents |
 |---|---|---|
 | M5 · Community platform | Feb–Mar | Self-serve claims with proof, magic-link login, masjid editor (method, adhān/iqāmah/Jumuʿah times), voice uploads (≤ 60 MB) → container transcode → human moderation → timing tool; reports; audit log; written inclusion policy live |
-| M6 · Reach | Mar–Apr | Remaining 6 languages (fr, ur, id, tr, ms, bn) with native-speaker QA; presence (DO hibernation, alarms); phone qibla mode; embeds; MasjidBuilder integration |
+| M6 · Reach | Mar–Apr | Remaining 6 languages (fr, ur, id, tr, ms, bn) with native-speaker QA; presence (DO hibernation, alarms); phone qibla mode; embeds |
 | M7 · ʿArafah release | by ~7 May | Day of ʿArafah presentation (calendar-aware), polish, press push #2 |
 
 ## Acceptance tests
