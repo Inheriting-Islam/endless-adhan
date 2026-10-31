@@ -13,7 +13,8 @@
     "shot": "node tools/shot.mjs",
     "timetables": "node pipeline/timetables/run.mjs",
     "inputs": "bash pipeline/fetch_inputs.sh",
-    "clouds": "bash pipeline/fetch_clouds.sh"
+    "clouds": "bash pipeline/fetch_clouds.sh",
+    "data:build": "bash pipeline/fetch_qlever.sh && node pipeline/build_profile_grid.mjs && node pipeline/build_masjids.mjs && node --max-old-space-size=4096 pipeline/build_tz.mjs && node pipeline/build_landmarks.mjs && node pipeline/build_landmark_credits.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
