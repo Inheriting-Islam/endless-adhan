@@ -102,6 +102,7 @@ async function boot() {
   app.qibla = new QiblaLines(globe.scene);
   app.landmarks = new Landmarks(landmarks, globe.camera, globe.renderer.domElement);
   app.landmarks.onPick = (l) => ui.openLandmark(l);
+  app.landmarks.setLang(document.documentElement.lang === 'ar');
   ui.initSearch();
 
   await ask({ kind: 'loadMasjids', data: { lat: masjids.lat, lon: masjids.lon, profile: masjids.profile, city: masjids.city, nCities: masjids.nCities } });
@@ -156,8 +157,11 @@ function frame(grid: Uint8Array) {
   if (layer && app.schedDay > 0) layer.uNow.value = (now - app.schedDay) / 60000;
   if (layer) layer.uDist.value = globe.camera.position.length();
   app.qibla?.update(globe.camera.position.length());
-  app.landmarks?.update();
   ui.placeBandLabels(globe.camera, globe.renderer.domElement);
+  // Landmark labels stay clear of band labels and of the control stack (chips row on phones).
+  const tg = document.querySelector('.toggles') as HTMLElement | null;
+  const limit = tg && innerWidth <= 760 ? tg.getBoundingClientRect().top - 12 : Infinity;
+  app.landmarks?.update(ui.bandBoxes, limit);
   ui.frame(now);
 }
 

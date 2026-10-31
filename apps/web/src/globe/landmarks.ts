@@ -36,13 +36,14 @@ export class Landmarks {
     for (const l of this.list) l.el.querySelector('.lm-name')!.textContent = ar && l.nameAr ? l.nameAr : l.name;
   }
 
-  update() {
+  /** avoid: screen boxes already taken (band labels); bottomLimit: keep labels above the UI stack. */
+  update(avoid: number[][] = [], bottomLimit = Infinity) {
     const cam = this.camera, w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     const dist = cam.position.length();
     // How many labels to allow: few from orbit, more as you approach.
     const budget = !this.enabled ? 0 : dist > 5 ? 8 : dist > 3.5 ? 14 : dist > 2.2 ? 28 : dist > 1.5 ? 60 : 140;
     const camDir = cam.position.clone().normalize();
-    const placed: [number, number, number, number][] = [];
+    const placed: number[][] = avoid.map((b) => [...b]);
     let shown = 0;
     for (const l of this.list) {
       const facing = l.pos.dot(camDir) - 1 / dist; // > 0 when on the visible hemisphere
@@ -50,9 +51,9 @@ export class Landmarks {
       if (shown < budget && facing > 0.02) {
         this.v.copy(l.pos).project(cam);
         x = (this.v.x * 0.5 + 0.5) * w; y = (-this.v.y * 0.5 + 0.5) * h;
-        if (x > 8 && x < w - 8 && y > 70 && y < h - 150) {
-          const bw = 8 + l.name.length * 6.6, bh = 20;
-          const box: [number, number, number, number] = [x - 6, y - bh / 2, x + bw, y + bh / 2];
+        const bw = 8 + l.name.length * 6.6, bh = 20;
+        if (x > 8 && x + bw < w - 8 && y > 70 && y < Math.min(h - 150, bottomLimit)) {
+          const box = [x - 6, y - bh / 2, x + bw, y + bh / 2];
           if (!placed.some((b) => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) {
             placed.push(box); show = true; shown++;
           }

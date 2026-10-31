@@ -2,6 +2,7 @@
 // Find a city or landmark masjid, then pick any masjid in that city from a list. Gives keyboard and
 // screen-reader users access to every mapped masjid (Codex review #10), and is useful for everyone.
 import { dataUrl } from '../data.ts';
+import { t } from './i18n.ts';
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -14,6 +15,7 @@ export function initSearch(A: any, openMasjid: (i: number, lm?: any) => void, fl
     <ul id="searchResults" role="listbox" hidden></ul>`;
   document.body.appendChild(box);
   const input = box.querySelector('input') as HTMLInputElement;
+  input.placeholder = t().search;
   const list = box.querySelector('ul') as HTMLUListElement;
   let byCity: Map<number, number[]> | null = null;
 

@@ -17,7 +17,7 @@ let A: any; // app (set in initUI)
 let main: any; // lazy main-module functions (pickMasjid, flyTo)
 
 const fmtTime = (ms: number, tz?: string) => {
-  try { return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz }).format(ms); }
+  try { return new Intl.DateTimeFormat(document.documentElement.lang === 'ar' ? 'ar' : undefined, { hour: 'numeric', minute: '2-digit', timeZone: tz }).format(ms); }
   catch { return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(ms); }
 };
 const metaCache = new Map<number, Promise<any[]>>();
@@ -117,7 +117,10 @@ export const ui = {
       const d = new Date(now);
       let hijri = '';
       try { hijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch { /* */ }
-      $('viewingText').textContent = `Viewing ${d.toISOString().slice(0, 16).replace('T', ' ')} UTC${hijri ? ` · ${hijri} (Umm al-Qura)` : ''}`;
+      const when = d.toISOString().slice(0, 16).replace('T', ' ');
+      $('viewingText').innerHTML = lang === 'ar'
+        ? `عرض ${esc(when)} UTC<span class="vb-hijri">${hijri ? ` · ${esc(new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d))}` : ''}</span>`
+        : `Viewing ${esc(when)} UTC<span class="vb-hijri">${hijri ? ` · ${esc(hijri)} (Umm al-Qura)` : ''}</span>`;
     }
     const off = Math.round((now - clock.realNow()) / 60000);
     const r = $<HTMLInputElement>('tlRange');
@@ -165,6 +168,7 @@ export const ui = {
   },
 
   bandAnchors: [] as ({ lat: number; lon: number } | null)[],
+  bandBoxes: [] as number[][],
   setBandLabels(anchors: ({ lat: number; lon: number } | null)[]) { this.bandAnchors = anchors; },
   placeBandLabels(camera: any, canvas: HTMLCanvasElement) {
     let host = document.getElementById('bandLabels');
@@ -182,6 +186,7 @@ export const ui = {
       document.body.appendChild(host);
     }
     const w = canvas.clientWidth, h = canvas.clientHeight;
+    const placedLabels: number[][] = (this.bandBoxes = []);
     this.bandAnchors.forEach((a, p) => {
       const el = host!.children[p] as HTMLElement;
       if (!a) { el.style.opacity = '0'; return; }
@@ -190,7 +195,13 @@ export const ui = {
       const pos = { x: c * Math.cos(a.lon * Math.PI / 180) * 1.02, y: Math.sin(a.lat * Math.PI / 180) * 1.02, z: -c * Math.sin(a.lon * Math.PI / 180) * 1.02 };
       const vec = camera.position.clone().set(pos.x, pos.y, pos.z).project(camera);
       el.textContent = pn(p);
-      el.style.transform = `translate(${(vec.x * 0.5 + 0.5) * w}px, ${(-vec.y * 0.5 + 0.5) * h}px) translate(-50%, -190%)`;
+      const x = (vec.x * 0.5 + 0.5) * w, y = (-vec.y * 0.5 + 0.5) * h;
+      // Keep labels apart and on screen: skip one that would collide with an earlier label.
+      const bw = el.offsetWidth || 120, box = [x - bw / 2, y - 60, x + bw / 2, y - 20];
+      const hit = placedLabels.some((b) => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]));
+      if (hit || box[0] < 4 || box[2] > w - 4) { el.style.opacity = '0'; return; }
+      placedLabels.push(box);
+      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -190%)`;
       el.style.opacity = '1';
     });
   },
@@ -310,6 +321,7 @@ async function exitDive() {
 function closeCard() {
   cardGen++; // cancels any pending flight/dive for this card
   $('masjidCard').hidden = true;
+  document.body.classList.remove('card-open');
   exitDive();
   lastFocus?.focus();
 }
@@ -377,6 +389,7 @@ async function openMasjid(i: number, lm?: any) {
     window.open(`/?screen&id=${id}`, '_blank', 'noopener');
   };
   $('masjidCard').hidden = false;
+  document.body.classList.add('card-open');
   $('masjidClose').focus();
   $('mListen').onclick = () => {
     const e = prayerJustBegan(lat, lon, prof, clock.now());
@@ -386,6 +399,7 @@ async function openMasjid(i: number, lm?: any) {
   const fadeGlobe = (to: number) => new Promise<void>((r) => { $('stage').style.opacity = String(to); setTimeout(r, 850); });
   $('mOrbit').onclick = async () => {
     $('masjidCard').hidden = true;
+    document.body.classList.remove('card-open');
     await exitDive();
     main.flyTo(lat, lon, 4.2, 2200);
   };

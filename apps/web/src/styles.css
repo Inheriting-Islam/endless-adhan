@@ -298,3 +298,78 @@ body.opening-active .search, body.screen-mode .search, body.listening .search, b
 @media (max-width: 760px) { .search { top: 56px; left: 16px; right: 120px; transform: none; width: auto; } .viewing-bar { top: 104px; } }
 
 .masjid a, .how a, .credit a, .m-photo-credit a { color: var(--gold-soft); text-underline-offset: 2px; }
+
+/* ---- QA fixes (phone) ---- */
+.timeline { direction: ltr; } /* −1h stays on the left in every language */
+@media (max-width: 760px) {
+  .next { top: 10px; right: 10px; max-width: 46vw; }
+  .wordmark { max-width: 46vw; }
+  .search { top: 74px; left: 16px; right: 16px; width: auto; transform: none; }
+  .viewing-bar { top: 124px; font-size: 11px; padding: 5px 10px; line-height: 1.35; }
+  .viewing-bar .vb-hijri { display: none; }
+  .ramadan-chip { top: 160px; }
+  /* Listening: credit is a compact strip at the top, caption at the bottom */
+  body.listening .credit { top: 74px; bottom: auto; }
+  body.listening .caption { bottom: 24px; }
+  body.listening .search, body.listening .viewing-bar { display: none; }
+}
+/* ---- QA round 2 (phone): a clean vertical stack, nothing touching ---- */
+@media (max-width: 760px) {
+  .next { padding: 7px 12px; }
+  .next .eyebrow { display: none; }            /* "Isha in 1h 9m" says it already */
+  .next-main { font-size: 15px; margin: 0; }
+  .search { top: 66px; }
+  .viewing-bar { top: 112px; }
+  .timeline { bottom: 12px; }
+  .listen { bottom: 126px; right: 16px; padding: 7px 16px; font-size: 14px; }
+  .counter { bottom: 172px; }
+  .counter-num { font-size: 46px; }
+  .ticker { bottom: 262px; }
+  .toggles { bottom: 360px; }
+}
+
+/* ---- QA round 3 ---- */
+@media (max-width: 760px) {
+  body.listening .toggles, body.listening .ticker, body.listening .counter { opacity: 0; pointer-events: none; }
+  body.listening .listen { bottom: auto; top: 172px; }
+  /* Masjid card is a bottom sheet: the controls behind it step back */
+  body.card-open .ticker, body.card-open .counter, body.card-open .toggles, body.card-open .listen, body.card-open .timeline { opacity: 0; pointer-events: none; }
+}
+
+/* RTL: landmark markers keep the diamond on the place itself; labels read naturally */
+.lm { direction: ltr; }
+.lm-name { unicode-bidi: plaintext; }
+html[dir="rtl"] .lm-name { font-family: 'Amiri', var(--serif); font-size: 14px; }
+@media (max-width: 760px) { html[dir="rtl"] .toggles { left: 0; right: 0; } }
+/* ---- QA round 4: tablet + desktop ---- */
+@media (min-width: 761px) { .toggles { top: 136px; } }
+/* An open card owns the right side: the chips step back on every screen size */
+body.card-open .toggles { opacity: 0; pointer-events: none; }
+@media (min-width: 761px) {
+  .masjid { top: 96px; transform: none; max-height: calc(100vh - 96px - 150px); overflow: auto; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .search { top: 70px; }
+  .viewing-bar { top: 116px; }
+  .ramadan-chip { top: 158px; }
+  .timeline { left: var(--gutter); right: var(--gutter); width: auto; transform: none; }
+  .listen { bottom: 128px; }
+  .counter { bottom: 180px; }
+  body.listening .credit { bottom: auto; top: 96px; }
+  body.listening .listen { bottom: auto; top: 96px; }
+  .toggles { top: 150px; }
+}
+/* ---- QA round 5 ---- */
+@media (min-width: 761px) { .masjid { top: 132px; max-height: calc(100vh - 132px - 150px); } }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .listen { bottom: 146px; }
+  .counter { bottom: 196px; }
+  .masjid { top: 170px; max-height: calc(100vh - 170px - 150px); }
+  body.listening .search, body.listening .viewing-bar { opacity: 0; pointer-events: none; }
+  body.listening .listen { top: 128px; }
+  body.listening .credit { top: 128px; }
+}
+@media (max-width: 1100px) {
+  body.listening .toggles { opacity: 0; pointer-events: none; }
+  body.card-open .counter { opacity: 0; pointer-events: none; }
+}
