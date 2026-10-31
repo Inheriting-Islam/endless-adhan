@@ -7,6 +7,11 @@ get() { [[ -s "$2" && -z "${FORCE:-}" ]] || curl -sS -L --fail -A "$UA" -o "$2" 
 
 # Country borders (Natural Earth, public domain) and admin-1 (used by timetable zone matching)
 get https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson ne_10m_admin_0_countries.geojson
+get https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson ne_10m_admin_1_states_provinces.geojson
+# Gazetteer for timetable zone matching (OSM places/districts, ODbL): committed snapshot, so CI never needs QLever for it
+mkdir -p timetables
+for f in places-my.tsv places-ma.tsv districts-my-list.tsv places-fetched-at.txt; do [[ -s timetables/$f ]] || cp ../state/gazetteer/$f timetables/; done
+[[ -s timetables/districts-my.tsv ]] || gunzip -c ../state/gazetteer/districts-my.tsv.gz > timetables/districts-my.tsv
 # Cities (GeoNames, CC BY 4.0)
 if [[ ! -s cities15000.txt || -n "${FORCE:-}" ]]; then get https://download.geonames.org/export/dump/cities15000.zip cities15000.zip && unzip -o -q cities15000.zip; fi
 get https://download.geonames.org/export/dump/countryInfo.txt countryInfo.txt
