@@ -392,3 +392,8 @@ html[dir="rtl"] .from-ii { top: calc(var(--gutter) + 48px); }
 @media (max-width: 760px) { html[dir="rtl"] .from-ii { top: 50px; } html[dir="rtl"] .search { top: 78px; } }
 @media (max-width: 1100px) { body.card-open .listen { opacity: 0; pointer-events: none; } }
 @media (max-width: 760px) { html[dir="rtl"] .viewing-bar { top: 124px; } }
+
+.opening-line { max-width: 880px; }
+/* The opening owns the screen: nothing else shows until it ends (shared links included) */
+body.opening-active .viewing-bar, body.opening-active .search, body.opening-active .ramadan-chip, body.opening-active .band-labels, body.opening-active .from-ii { opacity: 0 !important; pointer-events: none; }
+@media (max-width: 760px) { .opening-line { font-size: 26px; } }

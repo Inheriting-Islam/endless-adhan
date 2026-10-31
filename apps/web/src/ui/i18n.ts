@@ -6,7 +6,7 @@ export type Lang = 'en' | 'ar';
 const S = {
   en: {
     wordmark: 'The Endless Adhān',
-    opening: 'Right now, somewhere on Earth, a prayer time is beginning.',
+    opening: 'As the sun moves, the prayer times move with it. Watch them begin, masjid by masjid, on the Earth as it is right now.',
     listen: 'Listen', stop: 'Stop', enter: 'Enter without sound',
     now: 'Now', next: 'Your next prayer',
     counter: 'mapped masjids entering their prayer time now',
@@ -21,7 +21,7 @@ const S = {
   },
   ar: {
     wordmark: 'الأذان الذي لا ينقطع',
-    opening: 'في هذه اللحظة، يدخل وقتُ صلاةٍ في مكانٍ ما على الأرض.',
+    opening: 'مع حركة الشمس تتحرّك أوقاتُ الصلاة. شاهِدها تدخل مسجدًا بعد مسجد، على الأرض كما هي الآن.',
     listen: 'استمع', stop: 'إيقاف', enter: 'الدخول دون صوت',
     now: 'الآن', next: 'صلاتك القادمة',
     counter: 'عددُ المساجد على الخريطة التي يدخل وقتُ صلاتها الآن',
