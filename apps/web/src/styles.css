@@ -391,3 +391,4 @@ html[dir="rtl"] .from-ii { top: calc(var(--gutter) + 40px); }
 html[dir="rtl"] .from-ii { top: calc(var(--gutter) + 48px); }
 @media (max-width: 760px) { html[dir="rtl"] .from-ii { top: 50px; } html[dir="rtl"] .search { top: 78px; } }
 @media (max-width: 1100px) { body.card-open .listen { opacity: 0; pointer-events: none; } }
+@media (max-width: 760px) { html[dir="rtl"] .viewing-bar { top: 124px; } }
