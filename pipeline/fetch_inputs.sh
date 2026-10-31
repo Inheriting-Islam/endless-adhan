@@ -15,7 +15,9 @@ if [[ ! -s combined.json || -n "${FORCE:-}" ]]; then get https://github.com/evan
 
 # Wikidata: well-known mosques, and those also classed as churches/cathedrals (CC0)
 WD=https://query.wikidata.org/sparql
-curl -sS -m 300 --fail -G "$WD" -H "Accept: text/tab-separated-values" -A "$UA" --data-urlencode 'query=SELECT ?m ?mLabel ?arLabel ?coord ?cc ?sl ?img WHERE {
+# Wikidata's query service times out under load (504): retry, and leave the previous file in place on failure.
+wd() { for i in 1 2 3; do curl -sS -m 300 --fail -G "$WD" -H "Accept: text/tab-separated-values" -A "$UA" --data-urlencode "query=$1" -o "$2.tmp" && mv "$2.tmp" "$2" && return 0; sleep $((20 * i)); done; echo "::warning::Wikidata unavailable for $2"; return 0; }
+wd 'SELECT ?m ?mLabel ?arLabel ?coord ?cc ?sl ?img WHERE {
   ?m wdt:P31/wdt:P279* wd:Q32815 ; wdt:P625 ?coord ; wikibase:sitelinks ?sl .
   FILTER(?sl >= 8)
   OPTIONAL { ?m wdt:P17 ?c . ?c wdt:P297 ?cc }
@@ -23,6 +25,6 @@ curl -sS -m 300 --fail -G "$WD" -H "Accept: text/tab-separated-values" -A "$UA" 
   OPTIONAL { ?m wdt:P18 ?img }
   FILTER NOT EXISTS { ?m wdt:P576 ?dissolved }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
-} ORDER BY DESC(?sl)' -o wikidata-mosques.tsv.tmp && mv wikidata-mosques.tsv.tmp wikidata-mosques.tsv
-curl -sS -m 300 --fail -G "$WD" -H "Accept: text/tab-separated-values" -A "$UA" --data-urlencode 'query=SELECT DISTINCT ?m WHERE { ?m wdt:P31/wdt:P279* wd:Q32815 ; wikibase:sitelinks ?sl . FILTER(?sl >= 8) { ?m wdt:P31/wdt:P279* wd:Q16970 } UNION { ?m wdt:P31/wdt:P279* wd:Q2977 } }' -o wikidata-not-mosques.tsv.tmp && mv wikidata-not-mosques.tsv.tmp wikidata-not-mosques.tsv
+} ORDER BY DESC(?sl)' wikidata-mosques.tsv
+wd 'SELECT DISTINCT ?m WHERE { ?m wdt:P31/wdt:P279* wd:Q32815 ; wikibase:sitelinks ?sl . FILTER(?sl >= 8) { ?m wdt:P31/wdt:P279* wd:Q16970 } UNION { ?m wdt:P31/wdt:P279* wd:Q2977 } }' wikidata-not-mosques.tsv
 echo "inputs ready"
