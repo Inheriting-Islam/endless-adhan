@@ -41,6 +41,12 @@ function parse(file, set) {
   return rows;
 }
 const A = parse('qlever-a.tsv', 'A');
+// Completeness gate (Codex review #7): refuse a dataset that shrank >10% against the last published build.
+{
+  const mf = path.join(ROOT, 'apps/web/public/data/manifest.json');
+  const prev = fs.existsSync(mf) ? JSON.parse(fs.readFileSync(mf, 'utf8')).total ?? 0 : 0;
+  if (prev && A.length < prev * 0.9) { console.error(`Refusing: ${A.length} active records vs ${prev} published before`); process.exit(1); }
+}
 const B = parse('qlever-b.tsv', 'B');
 console.log(`parsed A=${A.length} B=${B.length}`);
 

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Static inputs for the data build (downloaded once, refreshed weekly in CI). Everything lands in pipeline/raw/.
+set -euo pipefail
+cd "$(dirname "$0")/raw" 2>/dev/null || { mkdir -p "$(dirname "$0")/raw"; cd "$(dirname "$0")/raw"; }
+UA="EndlessAdhan/0.1 (+https://inheritingislam.com)"
+get() { [[ -s "$2" && -z "${FORCE:-}" ]] || curl -sS -L --fail -A "$UA" -o "$2" "$1"; }
+
+# Country borders (Natural Earth, public domain) and admin-1 (used by timetable zone matching)
+get https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson ne_10m_admin_0_countries.geojson
+# Cities (GeoNames, CC BY 4.0)
+if [[ ! -s cities15000.txt || -n "${FORCE:-}" ]]; then get https://download.geonames.org/export/dump/cities15000.zip cities15000.zip && unzip -o -q cities15000.zip; fi
+get https://download.geonames.org/export/dump/countryInfo.txt countryInfo.txt
+# Time-zone boundaries (timezone-boundary-builder, ODbL)
+if [[ ! -s combined.json || -n "${FORCE:-}" ]]; then get https://github.com/evansiroky/timezone-boundary-builder/releases/latest/download/timezones.geojson.zip tz-full.zip && unzip -o -q tz-full.zip; fi
+
+# Wikidata: well-known mosques, and those also classed as churches/cathedrals (CC0)
+WD=https://query.wikidata.org/sparql
+curl -sS -m 300 --fail -G "$WD" -H "Accept: text/tab-separated-values" -A "$UA" --data-urlencode 'query=SELECT ?m ?mLabel ?arLabel ?coord ?cc ?sl ?img WHERE {
+  ?m wdt:P31/wdt:P279* wd:Q32815 ; wdt:P625 ?coord ; wikibase:sitelinks ?sl .
+  FILTER(?sl >= 8)
+  OPTIONAL { ?m wdt:P17 ?c . ?c wdt:P297 ?cc }
+  OPTIONAL { ?m rdfs:label ?arLabel FILTER(LANG(?arLabel) = "ar") }
+  OPTIONAL { ?m wdt:P18 ?img }
+  FILTER NOT EXISTS { ?m wdt:P576 ?dissolved }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
+} ORDER BY DESC(?sl)' -o wikidata-mosques.tsv.tmp && mv wikidata-mosques.tsv.tmp wikidata-mosques.tsv
+curl -sS -m 300 --fail -G "$WD" -H "Accept: text/tab-separated-values" -A "$UA" --data-urlencode 'query=SELECT DISTINCT ?m WHERE { ?m wdt:P31/wdt:P279* wd:Q32815 ; wikibase:sitelinks ?sl . FILTER(?sl >= 8) { ?m wdt:P31/wdt:P279* wd:Q16970 } UNION { ?m wdt:P31/wdt:P279* wd:Q2977 } }' -o wikidata-not-mosques.tsv.tmp && mv wikidata-not-mosques.tsv.tmp wikidata-not-mosques.tsv
+echo "inputs ready"

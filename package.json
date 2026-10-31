@@ -8,10 +8,12 @@
     "preview": "vite preview --config apps/web/vite.config.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p .",
-    "data": "./pipeline/fetch_qlever.sh && node pipeline/build_profile_grid.mjs && node pipeline/build_masjids.mjs && node --max-old-space-size=4096 pipeline/build_tz.mjs && node pipeline/build_landmarks.mjs && node pipeline/build_landmark_credits.mjs && npm run timetables",
+    "data": "bash pipeline/fetch_qlever.sh && node pipeline/build_profile_grid.mjs && node pipeline/build_masjids.mjs && node --max-old-space-size=4096 pipeline/build_tz.mjs && node pipeline/build_landmarks.mjs && node pipeline/build_landmark_credits.mjs && npm run timetables",
     "gap": "node pipeline/gap.mjs 2027 4",
     "shot": "node tools/shot.mjs",
-    "timetables": "node pipeline/timetables/run.mjs"
+    "timetables": "node pipeline/timetables/run.mjs",
+    "inputs": "bash pipeline/fetch_inputs.sh",
+    "clouds": "bash pipeline/fetch_clouds.sh"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

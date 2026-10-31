@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Extract every OSM Muslim place of worship (A) and building=mosque without amenity (B) from QLever's OSM planet index.
 # Fails loudly on HTTP errors; validates each result against the previous extract; only then replaces it (Codex review #7).
 set -euo pipefail
