@@ -1,26 +1,27 @@
 [
   {
-    "id": "dev-commons",
-    "src": "/audio/dev-commons.ogg",
-    "srcAac": "/audio/dev-commons.m4a",
-    "credit": "Development placeholder · recording by Adam-synagda, Wikimedia Commons (CC0)",
+    "id": "madinah-nabawi",
+    "src": "/audio/madinah-nabawi.ogg",
+    "srcAac": "/audio/madinah-nabawi.m4a",
+    "credit": "Recorded at Masjid an-Nabawī, Madinah, by ejaz215 (Freesound, CC BY 3.0)",
     "sample": true,
     "fajr": false,
-    "licence": "CC0",
+    "place": "Madinah",
+    "licence": "CC BY 3.0",
     "phrases": [
-      0.89,
-      18.01,
-      31.65,
-      43.74,
-      58.6,
-      69.98,
-      82.78,
-      91.94,
-      102.41,
-      112.59,
-      123.39,
-      138.38
+      1.05,
+      20.44,
+      38.43,
+      53.1,
+      72.3,
+      86.61,
+      107.68,
+      119.15,
+      134.35,
+      145.95,
+      161.38,
+      177.11
     ],
-    "addedAt": "2026-10-30"
+    "addedAt": "2026-10-31"
   }
 ]
