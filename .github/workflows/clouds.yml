@@ -14,9 +14,9 @@ jobs:
         id: gate
         env: { T: '${{ secrets.CLOUDFLARE_API_TOKEN }}' }
         run: if [ -n "$T" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "No Cloudflare token yet; nothing to do."; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.gate.outputs.go
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: steps.gate.outputs.go
         with: { node-version: 24, cache: npm }
       - if: steps.gate.outputs.go

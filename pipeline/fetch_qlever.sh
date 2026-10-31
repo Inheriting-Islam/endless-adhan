@@ -4,6 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/raw"
 EP=https://qlever.dev/api/osm-planet
+UA="EndlessAdhan/0.1 (+https://inheritingislam.com; weekly refresh)"
 PFX='PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
 PREFIX geo: <http://www.opengis.net/ont/geosparql#>
 PREFIX geof: <http://www.opengis.net/def/function/geosparql/>'
@@ -14,7 +15,7 @@ OPT='?osm geo:hasGeometry/geo:asWKT ?w . BIND(geof:centroid(?w) AS ?c)
  OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:disused:amenity> ?ds }'
 
 fetch() { # $1 = out file, $2 = where-clause
-  curl -sS -L --fail -m 1800 -H "Accept: text/tab-separated-values" --data-urlencode "query=$PFX
+  curl -sS -L --fail -m 1800 -A "$UA" -H "Accept: text/tab-separated-values" --data-urlencode "query=$PFX
 $SEL WHERE { $2 $OPT } GROUP BY ?osm ?c" $EP -o "$1.tmp"
   head -1 "$1.tmp" | grep -q '^?osm' || { echo "bad header in $1"; exit 1; }
   local new=$(wc -l < "$1.tmp") old=0
