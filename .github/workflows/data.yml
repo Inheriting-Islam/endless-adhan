@@ -19,8 +19,8 @@ jobs:
       - run: npm ci
       - name: Inputs
         run: bash pipeline/fetch_inputs.sh
-      - name: "Build data (fails safely: a bad extract keeps the previous one)"
-        run: npm run data
+      - name: "Build data (QLever if reachable; otherwise keep committed masjids, refresh the rest)"
+        run: bash pipeline/ci_data.sh
       - name: Clouds + gap analysis
         run: bash pipeline/fetch_clouds.sh && npm run gap
       - name: Tests

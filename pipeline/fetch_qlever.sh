@@ -15,8 +15,11 @@ OPT='?osm geo:hasGeometry/geo:asWKT ?w . BIND(geof:centroid(?w) AS ?c)
  OPTIONAL { ?osm <https://www.openstreetmap.org/wiki/Key:disused:amenity> ?ds }'
 
 fetch() { # $1 = out file, $2 = where-clause
-  curl -sS -L --fail -m 1800 -A "$UA" -H "Accept: text/tab-separated-values" --data-urlencode "query=$PFX
-$SEL WHERE { $2 $OPT } GROUP BY ?osm ?c" $EP -o "$1.tmp"
+  local Q="$PFX
+$SEL WHERE { $2 $OPT } GROUP BY ?osm ?c"
+  # POST first; some networks (e.g. cloud CI) are refused POST but allowed GET.
+  curl -sS -L --fail -m 1800 -A "$UA" -H "Accept: text/tab-separated-values" --data-urlencode "query=$Q" $EP -o "$1.tmp" \
+    || curl -sS -L --fail -m 1800 -G -A "$UA" -H "Accept: text/tab-separated-values" --data-urlencode "query=$Q" $EP -o "$1.tmp"
   head -1 "$1.tmp" | grep -q '^?osm' || { echo "bad header in $1"; exit 1; }
   local new=$(wc -l < "$1.tmp") old=0
   [[ -f "$1" ]] && old=$(wc -l < "$1")
