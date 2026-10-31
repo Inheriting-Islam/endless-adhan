@@ -78,3 +78,17 @@ Still open from the review: Google's official logo asset in the dive; the poster
 - **His own adhān recording** (regular + Fajr), to replace the placeholder.
 - **The reviewing scholar.**
 - **Deploy go-ahead.**
+
+## Automation (31 Oct 2026)
+
+| Job | Schedule | What it does | Status |
+|---|---|---|---|
+| `clouds` | every 3 h | EUMETSAT cloud mosaic → build → deploy | Dormant until `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` secrets exist |
+| `data` | Mondays 03:00 UTC | inputs → time zones, landmarks + photo credits, official timetables (JAKIM, MUIS, London, Habous), clouds, gap analysis, 113 tests → commit stable IDs → build → deploy (once secrets exist) | ✅ green on GitHub (run 41202259983) |
+
+**Known limits in CI:**
+- **QLever refuses GitHub's servers (403).** The weekly job keeps the committed masjid list, so refresh the OSM masjid list itself from a Mac with `npm run data` (monthly is plenty) and commit `apps/web/public/data` + `pipeline/state`.
+- **Habous sends an incomplete certificate chain.** CI completes it from the certificate's own AIA address, and verification stays on.
+- **Wikidata time-outs:** retried, otherwise the committed landmarks are kept.
+
+Any single authority failing keeps its previous timetable and raises a warning.
