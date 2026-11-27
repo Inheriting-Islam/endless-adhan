@@ -20,8 +20,17 @@ It is an Inheriting Islam product (not Musayyir client work). It is free to use.
 | 10 | [Codex validation](docs/10-CODEX-VALIDATION.md) | The independent review and what changed because of it |
 | 11 | [Build status](docs/11-BUILD-STATUS.md) | What's built, how to run it, what's left |
 
-Raw research and Codex output go in `research/`.
+Raw research and Codex output go in `research/` (kept out of the public repo).
 
 ## Status
 
-Working prototype of Release 1, built on 30–31 Oct 2026: live globe, 292,224 OSM masjids, canonical prayer engine (106 tests), counter, ticker, landmarks, listening, share cards, wall screen, Arabic, Ramadan, fallback. Not deployed; no domain bought. See [docs/11-BUILD-STATUS.md](docs/11-BUILD-STATUS.md). Run with `npm install && npm run dev`.
+Working prototype of Release 1, built on 30–31 Oct 2026: live globe, 292,224 OSM masjids, canonical prayer engine (106 tests), counter, ticker, landmarks, listening, share cards, wall screen, Arabic, Ramadan, fallback. Not deployed yet. See [docs/11-BUILD-STATUS.md](docs/11-BUILD-STATUS.md). Run with `npm install && npm run dev`.
+
+## Data not in this repo
+
+Two inputs are left out because their publishers haven't given permission to redistribute them:
+
+- **Official prayer timetables** (JAKIM, MUIS, Ministry of Habous, London Unified Prayer Timetable). `npm run timetables` fetches them into `apps/web/public/data/timetables/`. Without them, every masjid uses calculated times.
+- **Live cloud imagery** (© EUMETSAT). `npm run clouds` fetches the latest mosaic. Without it, the globe renders without clouds.
+
+Masjid locations are © OpenStreetMap contributors (ODbL), and the day and night textures come from NASA.

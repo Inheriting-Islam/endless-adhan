@@ -41,8 +41,12 @@ async function loadTimetables(base: string, build?: string) {
   if (build && zones.masjidBuild && zones.masjidBuild !== build) throw new Error(`timetable assignment is for data build ${zones.masjidBuild}, page has ${build}: re-run npm run timetables`);
   const docs = new Map<string, AuthorityTimetable>();
   await Promise.all(Object.entries(zones.authorities).filter(([, a]) => a.assigned > 0).map(async ([name, a]) => {
-    const r = await fetch(at(a.file));
-    if (r.ok) docs.set(name, await r.json());
+    // An authority file may be absent (it isn't in the public repo); static hosts can answer that with the SPA's
+    // index.html and a 200, so skip anything that isn't JSON and let those masjids keep their formula times.
+    try {
+      const r = await fetch(at(a.file));
+      if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) docs.set(name, await r.json());
+    } catch { /* formula times for this authority */ }
   }));
   tt = { assign, zones: zones.zones, docs };
   return Object.fromEntries([...docs].map(([k, d]) => [k, { from: d.from, days: d.days }]));

@@ -5,3 +5,15 @@ dist/
 shots/
 pipeline/raw/
 pipeline/out/masjids-odbl.csv
+# Kept out of the public repo: third-party data without redistribution permission (rebuilt locally by the pipeline)
+apps/web/public/data/timetables/jakim.json
+apps/web/public/data/timetables/habous.json
+apps/web/public/data/timetables/lupt.json
+apps/web/public/data/timetables/muis.json
+apps/web/public/clouds/latest.jpg
+apps/web/public/clouds/latest-2k.jpg
+# Private working notes
+research/
+docs/outreach/
+tools/*competitor*.mjs
+tools/compare-*.mjs
