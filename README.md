@@ -34,3 +34,7 @@ Two inputs are left out because their publishers haven't given permission to red
 - **Live cloud imagery** (© EUMETSAT). `npm run clouds` fetches the latest mosaic. Without it, the globe renders without clouds.
 
 Masjid locations are © OpenStreetMap contributors (ODbL), and the day and night textures come from NASA.
+
+## License
+
+The code is under the [MIT License](LICENSE). The MIT License doesn't cover the data and media, which keep their own licences: masjid and place data © OpenStreetMap contributors (ODbL), Earth textures from NASA, the adhān recording by ejaz215 on Freesound (CC BY 3.0), and the other sources listed in [docs/05-DATA.md](docs/05-DATA.md).
