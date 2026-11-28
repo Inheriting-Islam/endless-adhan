@@ -1,4 +1,4 @@
-# Cloudflare Pages project for The Endless Adhān. Deploy only with Hamza's go-ahead:
+# Cloudflare Pages project for The Endless Adhān. Deploy:
 #   npm run build && npx wrangler pages deploy dist --project-name endless-adhan
 name = "endless-adhan"
 pages_build_output_dir = "dist"

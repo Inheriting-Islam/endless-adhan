@@ -1,5 +1,5 @@
 # Live clouds: fetch the latest EUMETSAT geostationary IR mosaic every 3 hours and redeploy.
-# Dormant until the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets exist (deploy only on Hamza's go-ahead).
+# Dormant until the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets exist.
 name: clouds
 on:
   schedule: [{ cron: '20 */3 * * *' }]
