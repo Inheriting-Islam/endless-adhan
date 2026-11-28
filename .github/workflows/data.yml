@@ -1,5 +1,6 @@
-# Weekly data refresh: OSM masjids (QLever), time zones, landmarks + photo credits, official timetables,
-# gap analysis; commits only the stable-ID table back (so IDs persist), then redeploys the fresh data.
+# Weekly data refresh: OSM masjids (QLever), time zones, landmarks + photo credits, official timetables (only the
+# authorities marked permitted in pipeline/timetables/permissions.json), gap analysis; commits only the stable-ID table
+# back (so IDs persist), then redeploys the fresh data.
 # The rebuild runs regardless (it validates the pipeline); the deploy waits for the Cloudflare secrets.
 name: data
 on:

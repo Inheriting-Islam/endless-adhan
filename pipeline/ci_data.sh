@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # CI data refresh. If QLever refuses this network, keep the committed masjid list and refresh everything
-# that doesn't depend on a new OSM extract (time zones, landmarks + credits, official timetables).
+# that doesn't depend on a new OSM extract (time zones, landmarks + credits, official timetables, permitted ones only).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

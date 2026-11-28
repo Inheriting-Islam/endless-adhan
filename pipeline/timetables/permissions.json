@@ -1,0 +1,7 @@
+{
+  "_note": "Official timetables are published only for authorities marked permitted. Set permitted to true only after written permission to redistribute is on file, and fill in the record (who granted it, when, where the email is kept).",
+  "jakim": { "permitted": false, "licence": "none stated (Hak Cipta Terpelihara)", "record": "" },
+  "habous": { "permitted": false, "licence": "copyright only", "record": "" },
+  "lupt": { "permitted": false, "licence": "none stated (londonsalahtimes.com)", "record": "" },
+  "muis": { "permitted": true, "licence": "Singapore Open Data Licence v1.0, attribution only", "record": "open licence; no permission needed" }
+}
